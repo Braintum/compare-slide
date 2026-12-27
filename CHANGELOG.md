@@ -1,0 +1,15 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
+
+## 1.0.0-rc.0 (unreleased)
+
+First release candidate.
+
+- Before/after slider, horizontal and vertical, with reverse
+- Mouse, touch, pen and keyboard input
+- Labels, custom handle and CSS variables
+- `<picture>`, `srcset` and transparent images
+- React and Vue components, `<compare-slide>` custom element, script-tag files
+- Server rendering without layout shift
+- Plugin interface

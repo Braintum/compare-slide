@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "compare-slide": ["./src/index.ts"],
+      "compare-slide/element": ["./src/element/index.ts"],
+      "compare-slide/react": ["./src/react/index.ts"],
+      "compare-slide/vue": ["./src/vue/index.ts"]
+    }
+  },
+  "include": ["src", "tests/unit", "tests/e2e", "tests/fixtures", "site", "*.config.ts"]
+}

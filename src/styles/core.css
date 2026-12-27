@@ -1,0 +1,279 @@
+/* Registered so clicks and key presses can glide. Without support the divider just jumps. */
+@property --compare-position {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+.compare-slide {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.compare-slide[data-cs-ratio] {
+  aspect-ratio: var(--compare-aspect-ratio);
+}
+
+.compare-slide[data-cs-glide] {
+  transition: --compare-position var(--compare-duration, 0.28s) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Images. The first one is in normal flow and gives the frame its height. */
+.compare-slide > .compare-slide__before,
+.compare-slide > .compare-slide__after,
+.compare-slide > picture > img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  object-fit: var(--compare-object-fit, contain);
+  object-position: var(--compare-object-position, center);
+}
+
+.compare-slide > .compare-slide__after,
+.compare-slide > .compare-slide__after > img,
+.compare-slide[data-cs-ratio] > .compare-slide__before,
+.compare-slide[data-cs-ratio] > .compare-slide__before > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+/* Both sides are clipped, so transparent images never show through each other. */
+.compare-slide:not([data-cs-mode]) {
+  --cs-start: inset(0 calc(100% - var(--compare-position, 50%)) 0 0);
+  --cs-end: inset(0 0 0 var(--compare-position, 50%));
+}
+
+.compare-slide:not([data-cs-mode])[data-cs-orientation='vertical'] {
+  --cs-start: inset(0 0 calc(100% - var(--compare-position, 50%)) 0);
+  --cs-end: inset(var(--compare-position, 50%) 0 0 0);
+}
+
+.compare-slide > .compare-slide__before,
+.compare-slide__label-clip--before {
+  clip-path: var(--cs-start);
+}
+
+.compare-slide > .compare-slide__after,
+.compare-slide__label-clip--after {
+  clip-path: var(--cs-end);
+}
+
+.compare-slide[data-cs-reverse] > .compare-slide__before,
+.compare-slide[data-cs-reverse] .compare-slide__label-clip--before {
+  clip-path: var(--cs-end);
+}
+
+.compare-slide[data-cs-reverse] > .compare-slide__after,
+.compare-slide[data-cs-reverse] .compare-slide__label-clip--after {
+  clip-path: var(--cs-start);
+}
+
+.compare-slide__ui,
+.compare-slide__label-clip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.compare-slide__ui {
+  z-index: 1;
+}
+
+/* Divider line */
+.compare-slide__divider {
+  position: absolute;
+  inset: 0 auto 0 var(--compare-position, 50%);
+  width: var(--compare-divider-width, 2px);
+  background: var(--compare-divider-color, #fff);
+  box-shadow: 0 0 6px rgb(0 0 0 / 35%);
+  transform: translateX(-50%);
+}
+
+[data-cs-orientation='vertical'] > .compare-slide__ui > .compare-slide__divider {
+  inset: var(--compare-position, 50%) 0 auto;
+  width: auto;
+  height: var(--compare-divider-width, 2px);
+  transform: translateY(-50%);
+}
+
+/* Handle. It stops at the frame edge so it stays fully visible at 0 and 100. */
+.compare-slide__handle {
+  --cs-size: var(--compare-handle-size, 44px);
+  --cs-along: clamp(var(--cs-size) / 2, var(--compare-position, 50%), 100% - var(--cs-size) / 2);
+  position: absolute;
+  top: var(--compare-handle-offset, 50%);
+  left: var(--cs-along);
+  width: var(--cs-size);
+  height: var(--cs-size);
+  margin: calc(var(--cs-size) / -2) 0 0 calc(var(--cs-size) / -2);
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+}
+
+[data-cs-orientation='vertical'] > .compare-slide__ui > .compare-slide__handle {
+  top: var(--cs-along);
+  left: var(--compare-handle-offset, 50%);
+  cursor: ns-resize;
+  touch-action: pan-x pinch-zoom;
+}
+
+.compare-slide[data-cs-drag='container'] {
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+}
+
+.compare-slide[data-cs-drag='container'][data-cs-orientation='vertical'] {
+  cursor: ns-resize;
+  touch-action: pan-x pinch-zoom;
+}
+
+/* The native input gives keyboard and screen reader support. Pointers never reach it. */
+.compare-slide__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.compare-slide__grip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: var(--compare-handle-icon-color, #1f2937);
+  background: var(--compare-handle-color, #fff);
+  border-radius: var(--compare-handle-radius, 50%);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 25%),
+    0 4px 16px rgb(0 0 0 / 25%);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Default arrows, hidden when a custom handle element is supplied. */
+.compare-slide__grip:empty::before,
+.compare-slide__grip:empty::after {
+  width: 7px;
+  height: 7px;
+  margin: 0 1px 0 4px;
+  content: '';
+  border: solid;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+
+.compare-slide__grip:empty::after {
+  margin: 0 4px 0 1px;
+  transform: rotate(225deg);
+}
+
+[data-cs-orientation='vertical'] > .compare-slide__ui .compare-slide__grip:empty {
+  rotate: 90deg;
+}
+
+@media (hover: hover) {
+  .compare-slide__handle:hover > .compare-slide__grip {
+    transform: scale(1.06);
+  }
+}
+
+.compare-slide[data-cs-dragging] .compare-slide__grip {
+  transform: scale(0.92);
+}
+
+.compare-slide__range:focus-visible + .compare-slide__grip {
+  outline: 3px solid var(--compare-focus-color, #1d4ed8);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.compare-slide[data-cs-disabled],
+.compare-slide[data-cs-disabled] .compare-slide__handle {
+  cursor: default;
+  touch-action: auto;
+}
+
+.compare-slide[data-cs-disabled] .compare-slide__grip {
+  color: #6b7280;
+  background: #e5e7eb;
+  transform: none;
+}
+
+/* Labels sit on the side where their image is visible. */
+.compare-slide__label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(50% - 24px);
+  padding: 0.35em 0.75em;
+  overflow: hidden;
+  font: var(--compare-label-font, 500 13px/1.3 system-ui, sans-serif);
+  color: var(--compare-label-color, #fff);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--compare-label-background, rgb(17 24 39 / 78%));
+  border-radius: var(--compare-label-radius, 999px);
+}
+
+.compare-slide__label[hidden] {
+  display: none;
+}
+
+.compare-slide:not([data-cs-reverse]) .compare-slide__label-clip--after > *,
+.compare-slide[data-cs-reverse] .compare-slide__label-clip--before > * {
+  right: 12px;
+  left: auto;
+}
+
+[data-cs-orientation='vertical']:not([data-cs-reverse]) .compare-slide__label-clip--after > *,
+[data-cs-orientation='vertical'][data-cs-reverse] .compare-slide__label-clip--before > * {
+  top: auto;
+  right: auto;
+  bottom: 12px;
+  left: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-slide[data-cs-glide],
+  .compare-slide__grip {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .compare-slide__divider {
+    background: CanvasText;
+  }
+
+  .compare-slide__grip {
+    color: ButtonText;
+    background: ButtonFace;
+    border: 2px solid ButtonText;
+  }
+
+  .compare-slide__range:focus-visible + .compare-slide__grip {
+    outline-color: Highlight;
+  }
+
+  .compare-slide__label {
+    border: 1px solid CanvasText;
+  }
+}

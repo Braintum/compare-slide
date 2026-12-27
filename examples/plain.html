@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Run `npm run build` first, then open this file in a browser. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>compare-slide: script tag example</title>
+    <link rel="stylesheet" href="../dist/style.css" />
+  </head>
+  <body>
+    <h1>Data attributes</h1>
+    <div data-compare-slide data-labels data-slider-label="Valley">
+      <img src="../site/public/valley-day.svg" width="1600" height="900" alt="Valley by day" />
+      <img src="../site/public/valley-night.svg" width="1600" height="900" alt="Valley at night" />
+    </div>
+
+    <h1>Custom element</h1>
+    <compare-slide orientation="vertical" slider-label="Room">
+      <img src="../site/public/room-before.svg" width="1200" height="800" alt="Old room" />
+      <img src="../site/public/room-after.svg" width="1200" height="800" alt="Renovated room" />
+    </compare-slide>
+
+    <script src="../dist/compare-slide.global.js"></script>
+    <script src="../dist/compare-slide-element.global.js"></script>
+    <script>
+      CompareSlide.initAll();
+    </script>
+  </body>
+</html>

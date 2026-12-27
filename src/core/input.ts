@@ -1,0 +1,207 @@
+import { dragPosition, keyPosition, toPercent } from './geometry';
+import type { ResolvedOptions } from './types';
+import type { View } from './view';
+
+export interface InputHost {
+  options(): ResolvedOptions;
+  position(): number;
+  move(position: number, source: 'pointer' | 'keyboard', glide?: boolean): void;
+  dragStart(): void;
+  dragEnd(cancelled: boolean): void;
+  /** Lets a plugin claim the press. */
+  gesture(event: PointerEvent): boolean;
+}
+
+/** Movement in px before a touch counts as a drag, or a press stops being a click. */
+const SLOP = 4;
+
+interface Press {
+  id: number;
+  x: number;
+  y: number;
+  /** Press position and divider position at the time, in percent. */
+  start: number;
+  from: number;
+  /** Starts a drag when it moves. Otherwise it can only become a click. */
+  draggable: boolean;
+  dragging: boolean;
+  moved: boolean;
+}
+
+/** Connects pointer and keyboard input. Returns `cancel` for drags and `destroy` for listeners. */
+export function attachInput(root: HTMLElement, view: View, host: InputHost) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const { range } = view;
+  let press: Press | null = null;
+  let rect: DOMRect | null = null;
+  let latest: PointerEvent | null = null;
+  let frame = 0;
+
+  const vertical = () => host.options().orientation === 'vertical';
+
+  /** Pointer position in percent of the frame. Measures only when the cache is empty. */
+  const locate = (event: PointerEvent): number => {
+    rect ??= view.ui.getBoundingClientRect();
+    return vertical()
+      ? toPercent(event.clientY - rect.top, rect.height)
+      : toPercent(event.clientX - rect.left, rect.width);
+  };
+
+  const flush = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    if (press?.dragging && latest) {
+      host.move(dragPosition(locate(latest), press.start, press.from), 'pointer');
+    }
+    latest = null;
+  };
+
+  const startDrag = () => {
+    if (!press) return;
+    press.dragging = true;
+    view.attribute('dragging', '');
+    host.dragStart();
+  };
+
+  const finish = (cancelled: boolean) => {
+    if (!press) return;
+    const { id, dragging } = press;
+    if (cancelled) latest = null;
+    flush();
+    press = null;
+    rect = null;
+    view.attribute('dragging', null);
+    if (root.hasPointerCapture(id)) root.releasePointerCapture(id);
+    if (dragging) host.dragEnd(cancelled);
+  };
+
+  root.addEventListener(
+    'pointerdown',
+    (event) => {
+      const o = host.options();
+      if (press || o.disabled || !event.isPrimary || event.button !== 0) return;
+      if (host.gesture(event)) return;
+      const onHandle = view.handle.contains(event.target as Node);
+      const draggable = onHandle || o.dragArea === 'container';
+      if (!draggable && !o.clickToMove) return;
+
+      rect = view.ui.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const start = locate(event);
+      press = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        start,
+        from: host.position(),
+        draggable,
+        dragging: false,
+        moved: false,
+      };
+      if (draggable) root.setPointerCapture(event.pointerId);
+      if (onHandle) startDrag();
+      else if (draggable && event.pointerType !== 'touch') {
+        // Mouse and pen: go to the pointer at once. Touch waits, it may be a scroll.
+        if (o.clickToMove) {
+          press.from = start;
+          host.move(start, 'pointer', true);
+        }
+        if (press) startDrag();
+      }
+    },
+    { signal },
+  );
+
+  // Keeps focus on the slider and stops text selection and native image dragging.
+  root.addEventListener(
+    'mousedown',
+    (event) => {
+      if (!press) return;
+      event.preventDefault();
+      if (host.options().keyboard) range.focus({ preventScroll: true });
+    },
+    { signal },
+  );
+
+  root.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerId !== press?.id) return;
+      const dx = Math.abs(event.clientX - press.x);
+      const dy = Math.abs(event.clientY - press.y);
+      if (Math.max(dx, dy) > SLOP) press.moved = true;
+      if (!press.dragging) {
+        if (!press.draggable || !press.moved || (vertical() ? dy < dx : dx < dy)) return;
+        if (host.options().clickToMove) press.from = press.start;
+        startDrag();
+      }
+      latest = event;
+      frame ||= requestAnimationFrame(flush);
+    },
+    { signal },
+  );
+
+  root.addEventListener(
+    'pointerup',
+    (event) => {
+      if (event.pointerId !== press?.id) return;
+      const tap = !press.dragging && !press.moved && host.options().clickToMove;
+      const target = press.start;
+      finish(false);
+      if (tap) host.move(target, 'pointer', true);
+    },
+    { signal },
+  );
+
+  const cancel = () => finish(true);
+  const cancelPointer = (event: PointerEvent) => {
+    if (event.pointerId === press?.id) cancel();
+  };
+  root.addEventListener('pointercancel', cancelPointer, { signal });
+  root.addEventListener('lostpointercapture', cancelPointer, { signal });
+  window.addEventListener('blur', cancel, { signal });
+
+  // The frame can move under a held pointer.
+  const remeasure = () => (rect = null);
+  window.addEventListener('scroll', remeasure, { signal, passive: true, capture: true });
+  window.addEventListener('resize', remeasure, { signal, passive: true });
+
+  range.addEventListener(
+    'keydown',
+    (event) => {
+      const o = host.options();
+      if (o.disabled || !o.keyboard || event.altKey || event.ctrlKey || event.metaKey) return;
+      const next = keyPosition(
+        event.key,
+        event.shiftKey,
+        vertical(),
+        host.position(),
+        o.keyboardStep,
+      );
+      if (next !== null) host.move(next, 'keyboard', true);
+      // Off-axis arrows and Page keys would otherwise move the native input.
+      if (next !== null || /^(Arrow|Page)/.test(event.key)) event.preventDefault();
+    },
+    { signal },
+  );
+
+  // Screen readers on phones change the native input directly, without key events.
+  range.addEventListener(
+    'input',
+    (event) => {
+      event.stopPropagation();
+      host.move(Number(range.value), 'keyboard', true);
+    },
+    { signal },
+  );
+  range.addEventListener('change', (event) => event.stopPropagation(), { signal });
+
+  return {
+    cancel,
+    destroy() {
+      cancel();
+      controller.abort();
+    },
+  };
+}
