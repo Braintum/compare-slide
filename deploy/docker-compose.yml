@@ -1,0 +1,17 @@
+name: compare-slide-website
+
+services:
+  web:
+    container_name: compare-slide-website
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      network: host
+    restart: unless-stopped
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    external: true
+    name: shared_frontend_network

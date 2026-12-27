@@ -1,0 +1,78 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+// Whole pages with many sliders need more time than the single slider in the other tests.
+test.setTimeout(60_000);
+test.use({ baseURL: 'http://localhost:4180', reducedMotion: 'reduce' } as object);
+
+for (const path of ['/', '/docs/', '/examples/']) {
+  test(`${path} works and fits the screen`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') problems.push(message.text());
+    });
+    await page.goto(path);
+    await expect(page.locator('.compare-slide').first()).toBeVisible();
+
+    const facts = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+      return {
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        twice: ids.filter((id, i) => ids.indexOf(id) !== i),
+        unstarted: document.querySelectorAll('[data-compare-slide]:not(.compare-slide)').length,
+        broken: [...document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]')]
+          .filter((a) => a.pathname === location.pathname && a.hash)
+          .filter((a) => !document.getElementById(a.hash.slice(1)))
+          .map((a) => a.hash),
+      };
+    });
+    expect(facts).toEqual({ overflow: 0, twice: [], unstarted: 0, broken: [] });
+    expect(problems).toEqual([]);
+  });
+
+  test(`${path} has no axe violations`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('.compare-slide').first()).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).setLegacyMode(true).analyze();
+    expect(violations).toEqual([]);
+  });
+}
+
+test('playground writes code for the chosen settings', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Orientation').selectOption('vertical');
+  await page.getByLabel('Line width').fill('6');
+  const code = page.locator('#snippet');
+  await expect(code).toContainText('data-orientation="vertical"');
+  await expect(code).toContainText('--compare-divider-width: 6px;');
+  await expect(page.locator('#demo')).toHaveAttribute('data-cs-orientation', 'vertical');
+  await page.getByLabel('Code for').selectOption('react');
+  await expect(code).toContainText("orientation={'vertical'}");
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(code).not.toContainText('vertical');
+});
+
+test('docs previews, methods and event log respond', async ({ page }) => {
+  await page.goto('/docs/');
+  const option = page.locator('[data-option="orientation"]');
+  await option.getByRole('button', { name: 'vertical' }).click();
+  await expect(option.locator('.compare-slide')).toHaveAttribute('data-cs-orientation', 'vertical');
+  await page.getByRole('button', { name: 'setPosition(25)' }).click();
+  await expect(page.getByRole('slider', { name: 'Method preview' })).toHaveValue('25');
+  await page.getByRole('slider', { name: 'Event preview' }).press('ArrowRight');
+  await expect(page.locator('#event-log')).toContainText('"source":"keyboard"');
+  await page.getByLabel('--compare-divider-width').fill('9');
+  await expect(page.locator('#styler .compare-slide__divider')).toHaveCSS('width', '9px');
+});
+
+test('examples do what they say', async ({ page }) => {
+  await page.goto('/examples/');
+  await page.getByRole('slider', { name: 'Season, linked' }).press('End');
+  await expect(page.getByRole('slider', { name: 'Room, linked' })).toHaveValue('100');
+  await page.getByRole('button', { name: 'House', exact: true }).click();
+  await expect(page.locator('#gallery img').first()).toHaveAttribute('alt', 'House before');
+  await page.getByRole('button', { name: 'Winter', exact: true }).click();
+  await expect(page.locator('#remote-value')).toHaveText('0%');
+  await expect(page.getByRole('slider', { name: 'House, custom element' })).toHaveValue('50');
+});

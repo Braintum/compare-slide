@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>compare-slide</title>
+  <path fill="#ffbe4f" d="M30.5 2v14.07a16 16 0 0 0 0 31.86V62H18A16 16 0 0 1 2 46V18A16 16 0 0 1 18 2Z" />
+  <path fill="#3b4f9e" d="M30.5 19.09v25.82a13 13 0 0 1 0-25.82Z" />
+  <path fill="#3b4f9e" d="M33.5 2v14.07a16 16 0 0 1 0 31.86V62H46a16 16 0 0 0 16-16V18A16 16 0 0 0 46 2Z" />
+  <path fill="#ffbe4f" d="M33.5 19.09v25.82a13 13 0 0 0 0-25.82Z" />
+</svg>

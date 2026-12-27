@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import CompareSlide from '../../src/index';
+import { options } from '../../site/content/options';
 import { attributes, defaults } from '../../src/core/options';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -64,4 +65,37 @@ it('documents every CSS variable and plugin context member', () => {
   const members = [...context.matchAll(/^ {2}(?:readonly )?(\w+)[(:]/gm)].map((m) => `\`${m[1]}`);
   expect(members.length).toBeGreaterThan(8);
   expect(missing(members, read('docs/plugins.md'))).toEqual([]);
+});
+
+it('covers the whole API on the documentation site', () => {
+  const { labels, ...flat } = defaults;
+  const names = [...Object.keys(flat), ...Object.keys(labels).map((key) => `labels.${key}`)];
+  expect(options.map(({ name }) => name).sort()).toEqual(names.sort());
+  expect(options.flatMap(({ attribute }) => attribute ?? []).sort()).toEqual(
+    Object.keys(attributes).sort(),
+  );
+  for (const [name, value] of Object.entries(flat)) {
+    if (value === null || value === '' || typeof value === 'object') continue;
+    const shown = typeof value === 'string' ? `'${value}'` : String(value);
+    expect(options.find((option) => option.name === name)!.value).toBe(`<code>${shown}</code>`);
+  }
+
+  const page = read('site/docs/index.html');
+  const variables = [...new Set(read('src/styles/core.css').match(/--compare-[\w-]+/g))];
+  const methods = [
+    ...read('src/core/CompareSlide.ts').matchAll(/^ {2}(?:static )?(\w+)(?:<.*>)?\(/gm),
+  ]
+    .map((m) => m[1]!)
+    .filter((name) => name !== 'constructor');
+  const context = read('src/core/types.ts').match(/interface PluginContext \{([\s\S]*?)\n\}/)![1]!;
+  const members = [...context.matchAll(/^ {2}(?:readonly )?(\w+)[(:]/gm)].map((m) => m[1]!);
+  const events = ['ready', 'change', 'dragstart', 'dragend', 'error', 'destroy'];
+  expect(missing(variables, page)).toEqual([]);
+  expect(missing([...methods, ...members], page)).toEqual([]);
+  expect(
+    missing(
+      events.map((name) => `<code>${name}</code>`),
+      page,
+    ),
+  ).toEqual([]);
 });

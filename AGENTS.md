@@ -8,7 +8,7 @@ Read [PROJECT_PLAN.md](PROJECT_PLAN.md) for status and next steps, and [docs/adr
 
 | Command                                  | Use                                             |
 | ---------------------------------------- | ----------------------------------------------- |
-| `npm run dev`                            | Demo site and playground                        |
+| `npm run dev`                            | Website: demo, examples, docs, playground       |
 | `npm run check`                          | Everything. Must pass before you call work done |
 | `npm test`                               | Unit tests, about 2 seconds                     |
 | `npm run test:e2e -- --project=chromium` | Browser tests, one browser                      |
@@ -33,7 +33,8 @@ First time: `npm install && npx playwright install chromium firefox webkit`.
 | `src/{react,vue,element}/` | Wrappers                                               |
 | `tests/unit`, `tests/e2e`  | jsdom tests; real browser tests using `tests/fixtures` |
 | `tests/package`            | Installs the packed tarball in an empty project        |
-| `site/`                    | Demo and playground                                    |
+| `site/`                    | Website: home, `docs/`, `examples/`                    |
+| `site/content/`            | Its examples, option reference and picture list        |
 
 ## Rules
 
@@ -46,6 +47,18 @@ First time: `npm install && npx playwright install chromium firefox webkit`.
 7. **Something does not work on a device?** Write it in `docs/browser-support.md`. Never list a browser or device as tested unless it was.
 8. **Numbers in the docs come from a command.** Rerun it before you change one.
 9. **Do not publish, push or tag** without the owner's explicit approval.
+10. **The website changes with every feature, in the same task.** When a feature is added or updated, present it on the website the way the existing ones are: explain it in `site/docs/`, with a live preview if it can be seen, add or update an example in `site/content/examples.ts`, and add it to the playground if it is an option people would try. Update the home page if it changes what the library offers. Extend `tests/e2e/site.spec.ts` if it adds something interactive.
+
+## Website
+
+- `site/render.ts` fills the `<!-- @name -->` and `<!--code lang … -->` placeholders. Example cards run exactly the code they show, so edit `site/content/examples.ts` only.
+- `docs/*.md` and `site/docs/` describe the same API. Change both. `tests/unit/docs.test.ts` checks names and defaults.
+- Pictures: `npm run art` redraws the SVGs. `npm run photos` makes photos with Runway and costs credits, so ask the owner first. A photo pair in `site/public/photos` replaces its drawing.
+- `npm run docs:build` writes `site-dist`, ready for any static host at the root of a domain. After changing the top of the home page, run `node scripts/og.mjs` for the sharing picture.
+
+## Website deployment
+
+A push to `main` that touches the site, `src/` or `deploy/` runs `.github/workflows/deploy.yml`: tests on GitHub, then a Docker build on our self-hosted runner. The container `compare-slide-website` has no public port; the load balancer reaches it over the Docker network `shared_frontend_network`. This repository is public, so never use the self-hosted runner in a workflow that pull requests can start.
 
 ## Skills
 

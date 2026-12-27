@@ -20,6 +20,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ['scripts/photos.mjs'],
+    languageOptions: { globals: { fetch: 'readonly', setTimeout: 'readonly' } },
+  },
+  {
     // Parts of this script run inside the browser.
     files: ['scripts/bench.mjs'],
     languageOptions: {

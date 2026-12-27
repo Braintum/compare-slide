@@ -1,3 +1,5 @@
+<img src="site/public/logo.svg" alt="" width="72" height="72">
+
 # compare-slide
 
 A before/after image slider for any website. Drag, tap, click or use the keyboard to reveal one image over another.
@@ -98,7 +100,7 @@ Copy `style.css` and `compare-slide.global.js` from the package's `dist` folder 
 ```sh
 npm install
 npx playwright install chromium firefox webkit
-npm run dev     # demo site and playground
+npm run dev     # website: demo, examples and docs
 npm run check   # every test and check
 ```
 

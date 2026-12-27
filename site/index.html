@@ -1,194 +1,413 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- @head -->
     <title>compare-slide: before/after image slider for any website</title>
     <meta
       name="description"
-      content="Smooth, accessible before/after image comparison slider with no dependencies. Works with plain HTML, React, Vue and other frameworks."
+      content="Accessible before/after image slider with no dependencies. Works with plain HTML, React, Vue and custom elements, by touch, mouse and keyboard."
     />
     <link rel="stylesheet" href="./site.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="name" href="#start">compare-slide</a>
-      <nav aria-label="Page">
-        <a href="#examples">Examples</a>
-        <a href="#playground">Playground</a>
-        <a href="#install">Install</a>
-      </nav>
-    </header>
+    <!-- @header -->
 
-    <main id="start">
-      <section class="intro">
-        <h1>Drag from day to night.</h1>
-        <p>
-          A before/after image slider for any website. It works with touch, mouse, pen, keyboard and
-          screen readers, and has no dependencies.
-        </p>
-      </section>
-
-      <div
-        id="hero"
-        class="hero"
-        data-compare-slide
-        data-drag-area="container"
-        data-labels
-        data-label-before="Day"
-        data-label-after="Night"
-        data-slider-label="Valley, day and night"
-      >
-        <img
-          src="./valley-day.svg"
-          width="1600"
-          height="900"
-          alt="Lake house in a mountain valley by day"
-        />
-        <img
-          src="./valley-night.svg"
-          width="1600"
-          height="900"
-          alt="The same valley at night with lit windows"
-        />
-      </div>
-
-      <section id="examples">
-        <h2>Examples</h2>
-        <div class="pair">
-          <figure>
-            <div
-              data-compare-slide
-              data-orientation="vertical"
-              data-labels
-              data-slider-label="Room renovation"
-            >
-              <img
-                src="./room-before.svg"
-                width="1200"
-                height="800"
-                alt="Run-down room with bare brick and a broken chair"
-              />
-              <img
-                src="./room-after.svg"
-                width="1200"
-                height="800"
-                alt="The renovated room with a sofa, lamp and plant"
-              />
-            </div>
-            <figcaption>Vertical, for changes that run from top to bottom.</figcaption>
-          </figure>
-          <figure>
-            <div
-              id="custom"
-              data-compare-slide
-              data-reverse
-              data-position="40"
-              data-labels
-              data-label-before="Built"
-              data-label-after="Plan"
-              data-slider-label="House, built and planned"
-            >
-              <img
-                src="./house-built.svg"
-                width="1200"
-                height="800"
-                alt="Finished house with a garden"
-              />
-              <img
-                src="./house-plan.svg"
-                width="1200"
-                height="800"
-                alt="Blueprint of the same house"
-              />
-            </div>
-            <figcaption>Reversed, with a square handle and thicker line set in CSS.</figcaption>
-          </figure>
+    <main id="content">
+      <section class="hero" aria-label="Introduction">
+        <div id="hero" class="hero-slider">{{valley}}</div>
+        <div class="hero-copy">
+          <div class="tone day">
+            <h1>See what changed</h1>
+            <p>A before/after image slider for any website.</p>
+          </div>
+          <div class="tone night" aria-hidden="true">
+            <p class="h1">See what changed</p>
+            <p>A before/after image slider for any website.</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="button" href="#install">Get started</a>
+          <button type="button" class="command" data-copy-text="npm install compare-slide">
+            <code>npm install compare-slide</code><span>Copy</span>
+          </button>
         </div>
       </section>
 
-      <section id="playground">
-        <h2>Playground</h2>
-        <div class="workbench">
-          <div>
-            <div id="demo" data-compare-slide>
-              <img src="./valley-day.svg" width="1600" height="900" alt="Valley by day" />
-              <img src="./valley-night.svg" width="1600" height="900" alt="Valley at night" />
+      <section class="wrap split" id="install">
+        <div>
+          <h2>Two images, one container</h2>
+          <p class="lead">
+            Put two images in a container and start the slider. It takes its size from the first
+            image, so the page does not jump while they load.
+          </p>
+          <p class="note">
+            Version 1.0 is a release candidate and is not on npm yet. Until then, build it from
+            <a href="https://github.com/Braintum/compare-slide">the repository</a>.
+          </p>
+          <p><a href="/docs/#start">Read the full guide</a></p>
+        </div>
+        <div class="tabs" data-tabs>
+          <div class="panel" data-title="JavaScript">
+            <!--code html
+<div id="comparison">
+  <img src="before.jpg" alt="Before" width="1200" height="800">
+  <img src="after.jpg" alt="After" width="1200" height="800">
+</div>
+-->
+            <!--code js
+import CompareSlide from 'compare-slide';
+import 'compare-slide/style.css';
+
+new CompareSlide('#comparison');
+-->
+          </div>
+          <div class="panel" data-title="Script tag">
+            <!--code html
+<link rel="stylesheet" href="style.css">
+
+<div data-compare-slide data-labels>
+  <img src="before.jpg" alt="Before" width="1200" height="800">
+  <img src="after.jpg" alt="After" width="1200" height="800">
+</div>
+
+<script src="compare-slide.global.js"></script>
+<script>CompareSlide.initAll();</script>
+-->
+            <p>Copy both files from the package's <code>dist</code> folder.</p>
+          </div>
+          <div class="panel" data-title="React">
+            <!--code js
+import { CompareSlide } from 'compare-slide/react';
+import 'compare-slide/style.css';
+
+export const Kitchen = () => (
+  <CompareSlide
+    before={{ src: 'before.jpg', alt: 'Before', width: 1200, height: 800 }}
+    after={{ src: 'after.jpg', alt: 'After', width: 1200, height: 800 }}
+  />
+);
+-->
+          </div>
+          <div class="panel" data-title="Vue">
+            <!--code html
+<script setup>
+import { CompareSlide } from 'compare-slide/vue';
+import 'compare-slide/style.css';
+</script>
+
+<template>
+  <CompareSlide
+    :before="{ src: 'before.jpg', alt: 'Before', width: 1200, height: 800 }"
+    :after="{ src: 'after.jpg', alt: 'After', width: 1200, height: 800 }"
+  />
+</template>
+-->
+          </div>
+          <div class="panel" data-title="Custom element">
+            <!--code js
+import { defineCompareSlideElement } from 'compare-slide/element';
+import 'compare-slide/style.css';
+
+defineCompareSlideElement();
+-->
+            <!--code html
+<compare-slide labels>
+  <img src="before.jpg" alt="Before" width="1200" height="800">
+  <img src="after.jpg" alt="After" width="1200" height="800">
+</compare-slide>
+-->
+          </div>
+        </div>
+      </section>
+
+      <section class="features">
+        <div class="wrap">
+          <h2>Try the features</h2>
+
+          <div class="feature">
+            <div>
+              <h3>Four directions</h3>
+              <p>Slide sideways or up and down, and choose the side the before image is on.</p>
+              <div class="choices" id="directions" role="group" aria-label="Direction">
+                <button
+                  type="button"
+                  aria-pressed="true"
+                  data-set='{"orientation":"horizontal","reverse":false}'
+                >
+                  Left to right
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  data-set='{"orientation":"horizontal","reverse":true}'
+                >
+                  Right to left
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  data-set='{"orientation":"vertical","reverse":false}'
+                >
+                  Top to bottom
+                </button>
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  data-set='{"orientation":"vertical","reverse":true}'
+                >
+                  Bottom to top
+                </button>
+              </div>
             </div>
-            <p class="status">Position <output id="position">50</output>%</p>
+            <div
+              id="direction-demo"
+              data-compare-slide
+              data-labels
+              data-label-before="Summer"
+              data-label-after="Winter"
+              data-slider-label="Directions"
+            >
+              {{season}}
+            </div>
+          </div>
+
+          <div class="feature">
+            <div>
+              <h3>Not only for the mouse</h3>
+              <p>
+                It is a real slider control. Drag with a finger or pen, or press Tab and use the
+                <kbd>←</kbd> <kbd>→</kbd> keys. Hold <kbd>Shift</kbd> for bigger steps.
+              </p>
+              <p class="spoken">Screen readers hear: <output id="spoken"></output></p>
+              <button type="button" class="button quiet" id="focus-demo">Focus the slider</button>
+            </div>
+            <div
+              id="keyboard-demo"
+              data-compare-slide
+              data-label-before="wireframe"
+              data-label-after="design"
+              data-slider-label="Shop page"
+            >
+              {{shop}}
+            </div>
+          </div>
+
+          <div class="feature">
+            <div>
+              <h3>Fits your design</h3>
+              <p>Change colors, sizes and corners with CSS variables. No overrides needed.</p>
+              <div class="choices" id="looks" role="group" aria-label="Look">
+                <button type="button" aria-pressed="true" data-look="">Default</button>
+                <button type="button" aria-pressed="false" data-look="look-bold">Bold</button>
+                <button type="button" aria-pressed="false" data-look="look-slim">Slim</button>
+                <button type="button" aria-pressed="false" data-look="look-tab">Tab</button>
+              </div>
+              <div class="code" aria-live="polite">
+                <pre
+                  tabindex="0"
+                  role="group"
+                  aria-label="CSS for this look"
+                ><code id="look-code"></code></pre>
+              </div>
+            </div>
+            <div id="look-demo" data-compare-slide data-labels data-slider-label="Styled room">
+              {{room}}
+            </div>
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>Small</dt>
+              <dd>4.7 KiB of JavaScript and 1.6 KiB of CSS, gzipped.</dd>
+            </div>
+            <div>
+              <dt>No dependencies</dt>
+              <dd>Nothing else to install, update or audit.</dd>
+            </div>
+            <div>
+              <dt>Server rendering</dt>
+              <dd>React and Vue render the split image on the server, without layout shift.</dd>
+            </div>
+            <div>
+              <dt>Any image</dt>
+              <dd>
+                Works with <code>picture</code>, <code>srcset</code>, lazy loading and transparency.
+              </dd>
+            </div>
+            <div>
+              <dt>Typed</dt>
+              <dd>Written in strict TypeScript. Invalid options give a clear error.</dd>
+            </div>
+            <div>
+              <dt>Extendable</dt>
+              <dd>Events, methods and a plugin interface for your own additions.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="wrap" id="examples">
+        <h2>Examples to copy</h2>
+        <p class="lead">Every example shows the exact code it runs.</p>
+        <div class="examples">
+          <!-- @example renovation -->
+          <!-- @example design-handoff -->
+          <!-- @example themes -->
+          <!-- @example background-removal -->
+          <!-- @example square-handle -->
+          <!-- @example linked -->
+        </div>
+        <p class="more"><a class="button" href="/examples/">See all examples</a></p>
+      </section>
+
+      <section class="wrap" id="playground">
+        <h2>Playground</h2>
+        <p class="lead">Set it up the way you want, then copy the code.</p>
+        <div class="workbench">
+          <div class="bench-view">
+            <div id="demo" data-compare-slide data-slider-label="Playground">{{valley}}</div>
+            <div class="bench-code">
+              <div class="code-bar">
+                <label for="format">Code for</label>
+                <select id="format">
+                  <option value="html">HTML and script tag</option>
+                  <option value="npm">JavaScript (npm)</option>
+                  <option value="react">React</option>
+                  <option value="vue">Vue</option>
+                  <option value="element">Custom element</option>
+                </select>
+              </div>
+              <div class="code">
+                <button type="button" class="copy" data-copy>Copy</button>
+                <pre
+                  tabindex="0"
+                  role="group"
+                  aria-label="Generated code"
+                ><code id="snippet"></code></pre>
+              </div>
+            </div>
           </div>
           <form id="controls">
-            <label>
-              Orientation
-              <select name="orientation">
-                <option>horizontal</option>
-                <option>vertical</option>
-              </select>
-            </label>
-            <label>
-              Drag from
-              <select name="dragArea">
-                <option>handle</option>
-                <option>container</option>
-              </select>
-            </label>
-            <label>
-              Image fit
-              <select name="objectFit">
-                <option>contain</option>
-                <option>cover</option>
-                <option>fill</option>
-              </select>
-            </label>
-            <label>
-              Aspect ratio
-              <select name="aspectRatio">
-                <option value="">from first image</option>
-                <option>1 / 1</option>
-                <option>21 / 9</option>
-              </select>
-            </label>
-            <label>Before label <input name="before" value="Before" autocomplete="off" /></label>
-            <label>After label <input name="after" value="After" autocomplete="off" /></label>
-            <label class="check"><input type="checkbox" name="labels" /> Show labels</label>
-            <label class="check"><input type="checkbox" name="reverse" /> Reverse</label>
-            <label class="check"
-              ><input type="checkbox" name="clickToMove" checked /> Click to move</label
-            >
-            <label class="check"><input type="checkbox" name="disabled" /> Disabled</label>
-            <button type="reset">Reset</button>
+            <fieldset>
+              <legend>Behavior</legend>
+              <label
+                >Orientation
+                <select name="orientation">
+                  <option>horizontal</option>
+                  <option>vertical</option>
+                </select>
+              </label>
+              <label
+                >Drag from
+                <select name="dragArea">
+                  <option>handle</option>
+                  <option>container</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" name="reverse" /> Reverse</label>
+              <label class="check"
+                ><input type="checkbox" name="clickToMove" checked /> Click to move</label
+              >
+              <label class="check"><input type="checkbox" name="disabled" /> Disabled</label>
+            </fieldset>
+            <fieldset>
+              <legend>Frame</legend>
+              <label
+                >Aspect ratio
+                <select name="aspectRatio">
+                  <option value="">first image</option>
+                  <option>1 / 1</option>
+                  <option>4 / 3</option>
+                  <option>21 / 9</option>
+                </select>
+              </label>
+              <label
+                >Image fit
+                <select name="objectFit">
+                  <option>contain</option>
+                  <option>cover</option>
+                  <option>fill</option>
+                </select>
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>Labels</legend>
+              <label class="check"><input type="checkbox" name="labels" /> Show labels</label>
+              <label>Before <input name="before" value="Before" autocomplete="off" /></label>
+              <label>After <input name="after" value="After" autocomplete="off" /></label>
+            </fieldset>
+            <fieldset>
+              <legend>Look</legend>
+              <label
+                >Line width
+                <input type="range" name="divider-width" min="1" max="12" value="2" data-unit="px"
+              /></label>
+              <label
+                >Handle size
+                <input type="range" name="handle-size" min="44" max="88" value="44" data-unit="px"
+              /></label>
+              <label
+                >Handle corners
+                <input type="range" name="handle-radius" min="0" max="50" value="50" data-unit="%"
+              /></label>
+              <label>Line color <input type="color" name="divider-color" value="#ffffff" /></label>
+              <label>Handle color <input type="color" name="handle-color" value="#ffffff" /></label>
+            </fieldset>
+            <button type="reset" class="button quiet">Reset</button>
           </form>
-        </div>
-
-        <div class="code">
-          <div class="code-bar">
-            <label>
-              Code for
-              <select id="format">
-                <option value="html">HTML and script tag</option>
-                <option value="npm">JavaScript (npm)</option>
-                <option value="react">React</option>
-                <option value="vue">Vue</option>
-                <option value="element">Custom element</option>
-              </select>
-            </label>
-            <button type="button" id="copy">Copy code</button>
-          </div>
-          <pre tabindex="0" aria-label="Generated code"><code id="snippet"></code></pre>
         </div>
       </section>
 
-      <section id="install">
-        <h2>Install</h2>
-        <pre tabindex="0" aria-label="Install command"><code>npm install compare-slide</code></pre>
-        <p>
-          Choose your setup in the playground and copy the code. The full guide, API and browser
-          support notes are in the <code>docs</code> folder of the project.
-        </p>
+      <section class="wrap" id="frameworks">
+        <h2>Works with your stack</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label="Supported frameworks">
+          <table>
+            <thead>
+              <tr>
+                <th>Setup</th>
+                <th>Import</th>
+                <th>Tested automatically</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Plain JavaScript or HTML</td>
+                <td><code>compare-slide</code></td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>React 18 and later</td>
+                <td><code>compare-slide/react</code></td>
+                <td>Yes, with React 19</td>
+              </tr>
+              <tr>
+                <td>Vue 3.4 and later</td>
+                <td><code>compare-slide/vue</code></td>
+                <td>Yes, with Vue 3.5</td>
+              </tr>
+              <tr>
+                <td>Svelte 5</td>
+                <td><code>compare-slide/element</code></td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Next.js, Nuxt</td>
+                <td>React or Vue component</td>
+                <td>Server rendering only</td>
+              </tr>
+              <tr>
+                <td>Angular, Solid, others</td>
+                <td><code>compare-slide/element</code></td>
+                <td>Not yet</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><a href="/docs/#frameworks">Setup for each framework</a></p>
       </section>
     </main>
 
-    <footer>MIT licensed. The illustrations are part of the project.</footer>
-    <script type="module" src="./main.ts"></script>
+    <!-- @footer -->
+    <script type="module" src="./home.ts"></script>
   </body>
 </html>

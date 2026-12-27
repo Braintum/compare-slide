@@ -1,0 +1,58 @@
+name: Deploy website
+# This repository is public and the deploy job runs on our own server.
+# Never add a pull_request trigger here, and never use self-hosted in another workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'src/**'
+      - 'deploy/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.dockerignore'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-website
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run test:e2e -- site.spec.ts --project=chromium --project=android
+  deploy:
+    needs: test
+    if: github.repository == 'Braintum/compare-slide' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    env:
+      DEPLOY_PATH: /var/www/compare-slide/current
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Copy the source
+        run: |
+          mkdir -p "$DEPLOY_PATH"
+          rsync -a --delete --exclude='.git' --exclude='.github' --exclude='.env*' ./ "$DEPLOY_PATH/"
+      # The old container keeps running until the new image is built.
+      - name: Build and start
+        run: docker compose -f "$DEPLOY_PATH/deploy/docker-compose.yml" up -d --build --wait
+      - name: Check the site
+        run: |
+          for page in / /docs/ /examples/; do
+            docker exec compare-slide-website wget -q -O /dev/null "http://127.0.0.1$page"
+          done
+      - name: Remove old images of this site
+        run: docker image prune -f --filter label=project=compare-slide-website

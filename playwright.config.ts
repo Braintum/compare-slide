@@ -13,13 +13,21 @@ export default defineConfig({
   workers: process.env.CI ? 2 : '75%',
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'dot',
   use: { baseURL: url, trace: process.env.CI ? 'retain-on-failure' : 'off' },
-  webServer: {
-    // Prebuilt pages load much faster than unbundled ones. Always built fresh.
-    command:
-      'npx vite build --config tests/fixtures/vite.config.ts && npx vite preview --config tests/fixtures/vite.config.ts --port 4179 --strictPort',
-    url: `${url}/blank-page.html`,
-    reuseExistingServer: false,
-  },
+  // Prebuilt pages load much faster than unbundled ones. Always built fresh.
+  webServer: [
+    {
+      command:
+        'npx vite build --config tests/fixtures/vite.config.ts && npx vite preview --config tests/fixtures/vite.config.ts --port 4179 --strictPort',
+      url: `${url}/blank-page.html`,
+      reuseExistingServer: false,
+    },
+    {
+      command:
+        'npx vite build --config site/vite.config.ts --outDir ../node_modules/.site && npx vite preview --config site/vite.config.ts --outDir ../node_modules/.site --port 4180 --strictPort',
+      url: 'http://localhost:4180/',
+      reuseExistingServer: false,
+    },
+  ],
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
     { name: 'firefox', use: devices['Desktop Firefox'] },

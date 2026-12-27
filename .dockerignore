@@ -1,0 +1,10 @@
+.git
+.github
+.claude
+.env*
+node_modules
+dist
+site-dist
+coverage
+test-results
+playwright-report

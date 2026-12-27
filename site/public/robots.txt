@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://compare-slide.braintum.com/sitemap.xml

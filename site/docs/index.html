@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @head -->
+    <title>Documentation: compare-slide</title>
+    <meta
+      name="description"
+      content="Install and use compare-slide: every option with a live preview, plus styling, methods, events, accessibility, frameworks and plugins."
+    />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <!-- @header -->
+    <div class="wrap docs">
+      <details class="toc" open>
+        <summary>On this page</summary>
+        <nav aria-label="Documentation">
+          <a href="#start">Getting started</a>
+          <a href="#frameworks">Frameworks</a>
+          <a href="#options">Options</a>
+          <a href="#styling">Styling</a>
+          <a href="#methods">Methods</a>
+          <a href="#events">Events</a>
+          <a href="#element">Custom element</a>
+          <a href="#accessibility">Accessibility</a>
+          <a href="#plugins">Plugins</a>
+          <a href="#support">Browsers and limits</a>
+          <a href="#help">Fix a problem</a>
+        </nav>
+      </details>
+
+      <main id="content">
+        <h1>Documentation</h1>
+
+        <section id="start">
+          <h2>Getting started</h2>
+          <p class="note">
+            Version 1.0 is a release candidate and is not on npm yet. Until then, build it from
+            <a href="https://github.com/Braintum/compare-slide">the repository</a>.
+          </p>
+          <h3>1. Install</h3>
+          <!--code sh
+npm install compare-slide
+-->
+          <h3>2. Add two images</h3>
+          <p>
+            The container needs exactly two direct children, each an <code>img</code> or a
+            <code>picture</code>. The first is the before image and sets the height of the frame.
+            Give both a <code>width</code> and <code>height</code> so the page does not jump.
+          </p>
+          <!--code html
+<div id="comparison">
+  <img src="before.jpg" alt="Kitchen before the renovation" width="1200" height="800">
+  <img src="after.jpg" alt="Kitchen after the renovation" width="1200" height="800">
+</div>
+-->
+          <h3>3. Start the slider</h3>
+          <!--code js
+import CompareSlide from 'compare-slide';
+import 'compare-slide/style.css';
+
+const comparison = new CompareSlide('#comparison', {
+  labels: { enabled: true, before: 'Before', after: 'After' },
+});
+-->
+          <div class="result">
+            <div data-compare-slide data-labels data-slider-label="Getting started result">
+              {{room}}
+            </div>
+          </div>
+
+          <h3>Without a build tool</h3>
+          <p>
+            Copy <code>style.css</code> and <code>compare-slide.global.js</code> from the package's
+            <code>dist</code> folder. Set options as <code>data-</code> attributes.
+          </p>
+          <!--code html
+<link rel="stylesheet" href="style.css">
+
+<div data-compare-slide data-labels data-position="30">
+  <img src="before.jpg" alt="Kitchen before" width="1200" height="800">
+  <img src="after.jpg" alt="Kitchen after" width="1200" height="800">
+</div>
+
+<script src="compare-slide.global.js"></script>
+<script>CompareSlide.initAll();</script>
+-->
+        </section>
+
+        <section id="frameworks">
+          <h2>Frameworks</h2>
+          <p>
+            Import <code>compare-slide/style.css</code> once in every setup. All options are props.
+          </p>
+          <div class="tabs" data-tabs>
+            <div class="panel" data-title="React">
+              <!--code js
+import { useRef, useState } from 'react';
+import { CompareSlide } from 'compare-slide/react';
+import 'compare-slide/style.css';
+
+function Comparison() {
+  const [position, setPosition] = useState(50);
+  const slider = useRef(null); // slider.current has all methods
+
+  return (
+    <CompareSlide
+      ref={slider}
+      before={{ src: 'before.jpg', alt: 'Before', width: 1200, height: 800 }}
+      after={{ src: 'after.jpg', alt: 'After', width: 1200, height: 800 }}
+      position={position}
+      onChange={(detail) => setPosition(detail.position)}
+    />
+  );
+}
+-->
+              <p>
+                Events are <code>onChange</code>, <code>onReady</code>, <code>onDragStart</code>,
+                <code>onDragEnd</code> and <code>onError</code>. You can leave out
+                <code>position</code> and let the slider keep its own state. For
+                <code>picture</code> or <code>next/image</code>, pass two children instead of
+                <code>before</code> and <code>after</code>.
+              </p>
+            </div>
+            <div class="panel" data-title="Vue">
+              <!--code html
+<script setup>
+import { ref } from 'vue';
+import { CompareSlide } from 'compare-slide/vue';
+import 'compare-slide/style.css';
+
+const position = ref(50);
+const slider = ref(null); // slider.value.instance has all methods
+</script>
+
+<template>
+  <CompareSlide
+    ref="slider"
+    v-model:position="position"
+    :before="{ src: 'before.jpg', alt: 'Before', width: 1200, height: 800 }"
+    :after="{ src: 'after.jpg', alt: 'After', width: 1200, height: 800 }"
+    @dragend="(detail) => console.log(detail.position)"
+  />
+</template>
+-->
+              <p>
+                Events are <code>change</code>, <code>ready</code>, <code>dragstart</code>,
+                <code>dragend</code> and <code>error</code>. Use the default slot with two elements
+                for <code>picture</code>.
+              </p>
+            </div>
+            <div class="panel" data-title="Svelte">
+              <!--code html
+<script>
+  import { defineCompareSlideElement } from 'compare-slide/element';
+  import 'compare-slide/style.css';
+
+  defineCompareSlideElement();
+  let position = $state(50);
+  const events = { 'oncompare-slide:change': (e) => (position = e.detail.position) };
+</script>
+
+<compare-slide {position} {...events}>
+  <img src="before.jpg" alt="Before" width="1200" height="800" />
+  <img src="after.jpg" alt="After" width="1200" height="800" />
+</compare-slide>
+-->
+            </div>
+            <div class="panel" data-title="Angular">
+              <p class="note">This example has not been tested yet.</p>
+              <!--code js
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { defineCompareSlideElement } from 'compare-slide/element';
+
+defineCompareSlideElement();
+
+@Component({
+  selector: 'app-comparison',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <compare-slide [position]="50" labels>
+      <img src="before.jpg" alt="Before" width="1200" height="800" />
+      <img src="after.jpg" alt="After" width="1200" height="800" />
+    </compare-slide>
+  `,
+})
+export class ComparisonComponent {}
+-->
+              <p>
+                Add <code>compare-slide/style.css</code> to <code>styles</code> in
+                <code>angular.json</code>.
+              </p>
+            </div>
+            <div class="panel" data-title="WordPress">
+              <p class="note">
+                There is no plugin yet, and this example has not been tested. Copy the two files
+                from <code>dist</code> into a <code>compare-slide</code> folder in your theme.
+              </p>
+              <!--code php
+add_action( 'wp_enqueue_scripts', function () {
+	$base = get_theme_file_uri( 'compare-slide' );
+	wp_enqueue_style( 'compare-slide', "$base/style.css", array(), '1.0.0' );
+	wp_enqueue_script( 'compare-slide', "$base/compare-slide.global.js", array(), '1.0.0', true );
+	wp_add_inline_script( 'compare-slide', 'CompareSlide.initAll();' );
+} );
+-->
+              <p>
+                Then add the <code>data-compare-slide</code> markup in a Custom HTML block. Image
+                blocks do not work inside it, because WordPress wraps them in a <code>figure</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="options">
+          <h2>Options</h2>
+          <p>
+            Pass options in JavaScript, as props, or as HTML attributes. Attributes have a
+            <code>data-</code> prefix on a normal container and no prefix on
+            <code>&lt;compare-slide&gt;</code>. For on/off attributes, an empty value or
+            <code>true</code> means on and <code>false</code> means off. An unknown option or an
+            invalid value throws a <code>TypeError</code>.
+          </p>
+          <!-- @options -->
+        </section>
+
+        <section id="styling">
+          <h2>Styling</h2>
+          <p>
+            Set these variables on the container or any parent. Change them here to see the effect.
+          </p>
+          <div class="styler">
+            <div id="styler" data-compare-slide data-labels data-slider-label="Styling preview">
+              {{house}}
+            </div>
+            <div class="scroll" tabindex="0" role="region" aria-label="CSS variables">
+              <table id="variables">
+                <thead>
+                  <tr>
+                    <th>Variable</th>
+                    <th>Default</th>
+                    <th>Try it</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>--compare-divider-width</code><small>Line thickness</small></td>
+                    <td><code>2px</code></td>
+                    <td><input type="range" min="1" max="16" value="2" data-unit="px" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-divider-color</code><small>Line color</small></td>
+                    <td><code>#fff</code></td>
+                    <td><input type="color" value="#ffffff" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-handle-size</code><small>Keep at least 44px</small></td>
+                    <td><code>44px</code></td>
+                    <td><input type="range" min="44" max="96" value="44" data-unit="px" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-handle-color</code><small>Handle background</small></td>
+                    <td><code>#fff</code></td>
+                    <td><input type="color" value="#ffffff" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-handle-icon-color</code><small>Arrows</small></td>
+                    <td><code>#1f2937</code></td>
+                    <td><input type="color" value="#1f2937" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-handle-radius</code><small>Handle corners</small></td>
+                    <td><code>50%</code></td>
+                    <td><input type="range" min="0" max="50" value="50" data-unit="%" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-handle-offset</code><small>Place along the line</small></td>
+                    <td><code>50%</code></td>
+                    <td><input type="range" min="10" max="90" value="50" data-unit="%" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-focus-color</code><small>Focus ring</small></td>
+                    <td><code>#1d4ed8</code></td>
+                    <td><input type="color" value="#1d4ed8" /></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>--compare-duration</code><small>Glide after a click or key</small>
+                    </td>
+                    <td><code>0.28s</code></td>
+                    <td>
+                      <input type="range" min="0" max="2" step="0.01" value="0.28" data-unit="s" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-label-color</code><small>Label text</small></td>
+                    <td><code>#fff</code></td>
+                    <td><input type="color" value="#ffffff" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-label-background</code><small>Label background</small></td>
+                    <td>dark, slightly transparent</td>
+                    <td><input type="color" value="#111827" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-label-radius</code><small>Label corners</small></td>
+                    <td><code>999px</code></td>
+                    <td><input type="range" min="0" max="20" value="20" data-unit="px" /></td>
+                  </tr>
+                  <tr>
+                    <td><code>--compare-label-font</code><small>Label font</small></td>
+                    <td><code>500 13px/1.3 system-ui</code></td>
+                    <td>
+                      <select>
+                        <option value="">default</option>
+                        <option>700 18px/1.3 system-ui</option>
+                        <option>italic 17px/1.3 Georgia, serif</option>
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p>
+            The slider sets <code>--compare-position</code>, <code>--compare-aspect-ratio</code>,
+            <code>--compare-object-fit</code> and <code>--compare-object-position</code> itself.
+            Change those through options.
+          </p>
+          <h3>Style a state</h3>
+          <p>
+            The container carries <code>data-cs-orientation</code>, <code>data-cs-reverse</code>,
+            <code>data-cs-disabled</code> and, during a drag, <code>data-cs-dragging</code>.
+          </p>
+          <!--code css
+.my-comparison[data-cs-dragging] .compare-slide__label {
+  opacity: 0;
+}
+-->
+        </section>
+
+        <section id="methods">
+          <h2>Methods</h2>
+          <p>Press a button to call the method on this slider.</p>
+          <div class="console">
+            <div id="method-demo" data-compare-slide data-labels data-slider-label="Method preview">
+              {{season}}
+            </div>
+            <div class="choices" id="method-buttons" role="group" aria-label="Call a method">
+              <button type="button">setPosition(25)</button>
+              <button type="button">setOrientation('vertical')</button>
+              <button type="button">setReverse(true)</button>
+              <button type="button">update({ position: 80 })</button>
+              <button type="button">disable()</button>
+              <button type="button">enable()</button>
+              <button type="button">reset()</button>
+              <button type="button">getPosition()</button>
+            </div>
+            <p class="spoken">Result: <output id="method-result">none yet</output></p>
+          </div>
+          <dl class="reference">
+            <dt><code>getPosition()</code></dt>
+            <dd>The current position.</dd>
+            <dt><code>setPosition(position, source)</code></dt>
+            <dd>
+              Moves the divider. <code>source</code> is optional and defaults to <code>'api'</code>.
+            </dd>
+            <dt><code>setOrientation(value)</code></dt>
+            <dd>Changes the orientation.</dd>
+            <dt><code>setReverse(value)</code></dt>
+            <dd>Changes the side of the before image.</dd>
+            <dt><code>update(options)</code></dt>
+            <dd>
+              Changes any options except <code>plugins</code>. If one value is invalid, nothing
+              changes.
+            </dd>
+            <dt><code>reset()</code></dt>
+            <dd>Goes back to the starting position, orientation and reverse.</dd>
+            <dt><code>enable()</code>, <code>disable()</code></dt>
+            <dd>Turns user input on or off.</dd>
+            <dt><code>on(event, handler)</code></dt>
+            <dd>Subscribes to an event. Returns a function that unsubscribes.</dd>
+            <dt><code>off(event, handler)</code></dt>
+            <dd>Unsubscribes.</dd>
+            <dt><code>destroy()</code></dt>
+            <dd>Removes everything the library added and restores your markup.</dd>
+          </dl>
+          <h3>Static methods and properties</h3>
+          <dl class="reference">
+            <dt><code>CompareSlide.get(element)</code></dt>
+            <dd>The instance on an element, or <code>undefined</code>.</dd>
+            <dt><code>CompareSlide.initAll(root)</code></dt>
+            <dd>
+              Starts every <code>[data-compare-slide]</code> container in <code>root</code>, or in
+              the whole page. Safe to repeat after you add content.
+            </dd>
+            <dt><code>element</code></dt>
+            <dd>The container.</dd>
+            <dt><code>ready</code></dt>
+            <dd>
+              A promise that resolves once both images have loaded or failed. It waits for lazy
+              images too.
+            </dd>
+          </dl>
+        </section>
+
+        <section id="events">
+          <h2>Events</h2>
+          <p>Move the slider and watch what it sends.</p>
+          <div class="console two">
+            <div id="event-demo" data-compare-slide data-slider-label="Event preview">{{app}}</div>
+            <ol id="event-log" class="log" tabindex="0" aria-label="Event log"></ol>
+          </div>
+          <dl class="reference">
+            <dt><code>change</code></dt>
+            <dd>
+              <code>{ position, previousPosition, source }</code>. The position changed, at most
+              once per frame. <code>source</code> is <code>pointer</code>, <code>keyboard</code>,
+              <code>api</code>, <code>sync</code> or <code>animation</code>.
+            </dd>
+            <dt><code>dragstart</code></dt>
+            <dd>
+              <code>{ position }</code>. A drag began. Clicks and taps only send
+              <code>change</code>.
+            </dd>
+            <dt><code>dragend</code></dt>
+            <dd>
+              <code>{ position, cancelled }</code>. A drag ended. <code>cancelled</code> is true if
+              something interrupted it.
+            </dd>
+            <dt><code>ready</code></dt>
+            <dd>
+              <code>{ failed }</code>. Both images loaded or failed. <code>failed</code> lists the
+              broken ones.
+            </dd>
+            <dt><code>error</code></dt>
+            <dd><code>{ error, image }</code>. An image failed to load.</dd>
+            <dt><code>destroy</code></dt>
+            <dd>The instance was destroyed.</dd>
+          </dl>
+          <!--code js
+const stop = comparison.on('change', ({ position }) => console.log(position));
+stop(); // unsubscribe
+
+// Each event also bubbles through the page as a DOM event.
+document.addEventListener('compare-slide:change', (event) => {
+  console.log(event.target, event.detail.position);
+});
+-->
+        </section>
+
+        <section id="element">
+          <h2>Custom element</h2>
+          <!--code js
+import { defineCompareSlideElement } from 'compare-slide/element';
+
+defineCompareSlideElement(); // or defineCompareSlideElement('my-comparison')
+-->
+          <p>
+            It takes every attribute without the <code>data-</code> prefix. Its properties are
+            <code>position</code>, <code>orientation</code>, <code>reverse</code>,
+            <code>disabled</code>, <code>options</code> and the read-only <code>instance</code>. Use
+            <code>options</code> for <code>valueText</code>, <code>handle</code> and
+            <code>plugins</code>. It starts once two images are inside, and restarts at the same
+            position if they are replaced.
+          </p>
+          <p><a href="/examples/#example-custom-element">See it live</a></p>
+        </section>
+
+        <section id="accessibility">
+          <h2>Accessibility</h2>
+          <p>
+            The handle contains a real <code>&lt;input type="range"&gt;</code>, so browsers and
+            screen readers treat it as a standard slider.
+          </p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Keyboard control">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Horizontal</th>
+                  <th>Vertical</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><kbd>←</kbd> <kbd>→</kbd></td>
+                  <td>Move by one step</td>
+                  <td>Nothing</td>
+                </tr>
+                <tr>
+                  <td><kbd>↑</kbd> <kbd>↓</kbd></td>
+                  <td>Nothing</td>
+                  <td>Move by one step</td>
+                </tr>
+                <tr>
+                  <td><kbd>Shift</kbd> with an arrow</td>
+                  <td>Ten steps</td>
+                  <td>Ten steps</td>
+                </tr>
+                <tr>
+                  <td><kbd>Home</kbd> <kbd>End</kbd></td>
+                  <td>0 / 100</td>
+                  <td>0 / 100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>What you should do</h3>
+          <ul>
+            <li>Write useful <code>alt</code> text for both images.</li>
+            <li>Give each slider on a page its own <code>sliderLabel</code>.</li>
+            <li>Translate <code>sliderLabel</code> and both labels.</li>
+            <li>Describe the difference in your text too, if it matters.</li>
+          </ul>
+          <p>
+            Automated accessibility checks pass in Chromium, Firefox and WebKit. Tests with
+            VoiceOver, TalkBack, NVDA and high contrast mode are still to be done.
+          </p>
+        </section>
+
+        <section id="plugins">
+          <h2>Plugins</h2>
+          <p>
+            A plugin is an object with an <code>id</code> and an <code>install</code> function. This
+            one is live below.
+          </p>
+          <div class="examples single"><!-- @example badge-plugin --></div>
+          <h3>What a plugin receives</h3>
+          <dl class="reference">
+            <dt><code>root</code>, <code>viewport</code>, <code>layers</code></dt>
+            <dd>The container, an overlay with exactly the frame's size, and the two images.</dd>
+            <dt><code>getState()</code></dt>
+            <dd>Position, orientation, reverse and disabled.</dd>
+            <dt><code>setPosition(position, source)</code></dt>
+            <dd>Moves the divider.</dd>
+            <dt><code>on(event, handler)</code></dt>
+            <dd>Subscribes to <a href="#events">events</a>.</dd>
+            <dt><code>onRender(callback)</code></dt>
+            <dd>Runs now and after every render.</dd>
+            <dt><code>schedule(callback)</code></dt>
+            <dd>Runs in the next frame, unless the slider is destroyed first.</dd>
+            <dt><code>claimMode(id)</code></dt>
+            <dd>Turns off the built-in clipping so you can draw your own.</dd>
+            <dt><code>claimGesture(handler)</code></dt>
+            <dd>Sees pointer presses first. Return <code>true</code> to keep one.</dd>
+            <dt><code>addCleanup(callback)</code></dt>
+            <dd>Runs on destroy.</dd>
+          </dl>
+          <p>
+            Ids must be unique, and only one plugin can claim the mode or the gesture. Undo every
+            change you make when the slider is destroyed.
+          </p>
+        </section>
+
+        <section id="support">
+          <h2>Browsers and limits</h2>
+          <div class="scroll" tabindex="0" role="region" aria-label="Browser support">
+            <table>
+              <thead>
+                <tr>
+                  <th>Browser</th>
+                  <th>Minimum</th>
+                  <th>Tested</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Chrome, Edge, Android Chrome</td>
+                  <td>105</td>
+                  <td>Chromium 161, desktop and emulated Pixel 7</td>
+                </tr>
+                <tr>
+                  <td>Firefox</td>
+                  <td>121</td>
+                  <td>Firefox 162</td>
+                </tr>
+                <tr>
+                  <td>Safari, all iOS browsers</td>
+                  <td>16</td>
+                  <td>WebKit 27.2, desktop and emulated iPhone 14</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The minimum versions come from the build target and have not been run. Real phones and
+            tablets have not been tested yet.
+          </p>
+          <ul>
+            <li>
+              A vertical slider with <code>dragArea: 'container'</code> blocks page scrolling when a
+              finger starts on the image.
+            </li>
+            <li>
+              Dragging a slider inside a horizontally scrolling carousel does not scroll the
+              carousel.
+            </li>
+            <li>
+              On iOS, a swipe from the very edge of the screen may go back instead of moving a
+              full-width slider.
+            </li>
+            <li>
+              Images must be direct children. A <code>figure</code>, link or video does not work as
+              a layer.
+            </li>
+            <li>Subjects line up only if both photos were framed the same way.</li>
+          </ul>
+        </section>
+
+        <section id="help">
+          <h2>Fix a problem</h2>
+          <dl class="answers">
+            <dt>The images are stacked and nothing slides</dt>
+            <dd>
+              The stylesheet or the script did not load. Check that
+              <code>compare-slide/style.css</code> is imported and that you call
+              <code>new CompareSlide()</code> or <code>CompareSlide.initAll()</code> after the
+              markup exists.
+            </dd>
+            <dt>“Expected 2 direct &lt;img&gt; or &lt;picture&gt; children”</dt>
+            <dd>
+              Something wraps the images, or there are more or fewer than two. Put them directly
+              inside the container.
+            </dd>
+            <dt>The page jumps while loading</dt>
+            <dd>
+              Add <code>width</code> and <code>height</code> to both images, and write the classes
+              yourself. The page then shows a still 50/50 split before the script runs. React and
+              Vue do this for you.
+              <!--code html
+<div class="compare-slide" data-compare-slide>
+  <img class="compare-slide__before" src="before.jpg" alt="Before" width="1200" height="800">
+  <img class="compare-slide__after" src="after.jpg" alt="After" width="1200" height="800">
+</div>
+-->
+            </dd>
+            <dt>The two pictures do not line up</dt>
+            <dd>
+              The second image is fitted into the frame of the first. Export both at the same size
+              and crop, or set <code>aspectRatio</code> with <code>objectFit: 'cover'</code>.
+            </dd>
+            <dt>Something else</dt>
+            <dd>
+              <a href="https://github.com/Braintum/compare-slide/issues">Open an issue</a> with your
+              browser, its version and the device.
+            </dd>
+          </dl>
+        </section>
+      </main>
+    </div>
+    <!-- @footer -->
+    <script type="module" src="./docs.ts"></script>
+  </body>
+</html>
