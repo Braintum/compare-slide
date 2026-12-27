@@ -15,4 +15,4 @@ So compare-slide is **not** the smallest, and we should not say it is.
 
 Not measured: `juxtaposejs` 1.1.6 (MPL-2.0), TwentyTwenty, and Cloudimage Before After, which is not on npm under the name `cloudimage-before-after`.
 
-Features were not compared hands-on. Do that, with dates and versions, before publishing any feature comparison.
+Features were not compared hands-on.

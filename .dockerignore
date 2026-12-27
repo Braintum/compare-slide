@@ -1,6 +1,8 @@
 .git
 .github
 .claude
+private
+*.local.md
 .env*
 node_modules
 dist

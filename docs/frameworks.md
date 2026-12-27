@@ -137,7 +137,7 @@ The React and Vue components do this for you, including on the server.
 
 ## WordPress (untested)
 
-There is no plugin yet. Copy the two files from `dist` into your theme and load them:
+There is no WordPress plugin. Copy the two files from `dist` into your theme and load them:
 
 ```php
 add_action( 'wp_enqueue_scripts', function () {

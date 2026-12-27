@@ -2,7 +2,9 @@
 
 Before/after image slider. TypeScript, no runtime dependencies, MIT. One core, with thin wrappers for React, Vue and a custom element.
 
-Read [PROJECT_PLAN.md](PROJECT_PLAN.md) for status and next steps, and [docs/adr/README.md](docs/adr/README.md) before changing how something works.
+Read [docs/adr/README.md](docs/adr/README.md) before changing how something works.
+
+This repository is public. Never write plans, roadmaps or future features into it. Private notes belong in `private/`, which git ignores.
 
 ## Commands
 
@@ -65,7 +67,7 @@ A push to `main` that touches the site, `src/` or `deploy/` runs `.github/workfl
 Step-by-step guides, readable by any agent:
 
 - [verify-changes](.claude/skills/verify-changes/SKILL.md): which checks to run for which change
-- [write-plugin](.claude/skills/write-plugin/SKILL.md): add an optional module such as zoom or multi-image
+- [write-plugin](.claude/skills/write-plugin/SKILL.md): add an optional module
 - [release](.claude/skills/release/SKILL.md): prepare a version
 
 ## Pitfalls

@@ -29,11 +29,11 @@ Keys follow what is on screen. This differs from a plain range input in two ways
 
 ## Test status
 
-| Check                                                        | Status                                |
-| ------------------------------------------------------------ | ------------------------------------- |
-| axe rules in Chromium, Firefox and WebKit                    | Automated, no violations              |
-| Keyboard, focus ring, spoken value, disabled, reduced motion | Automated                             |
-| VoiceOver on macOS and iOS, TalkBack, NVDA                   | **Not tested yet.** Needed before 1.0 |
-| High contrast mode                                           | **Not tested yet**                    |
+| Check                                                        | Status                   |
+| ------------------------------------------------------------ | ------------------------ |
+| axe rules in Chromium, Firefox and WebKit                    | Automated, no violations |
+| Keyboard, focus ring, spoken value, disabled, reduced motion | Automated                |
+| VoiceOver on macOS and iOS, TalkBack, NVDA                   | **Not tested yet**       |
+| High contrast mode                                           | **Not tested yet**       |
 
 Automated checks cannot prove WCAG conformance, so we do not claim it.
