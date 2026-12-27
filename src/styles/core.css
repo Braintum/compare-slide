@@ -120,7 +120,8 @@
   margin: calc(var(--cs-size) / -2) 0 0 calc(var(--cs-size) / -2);
   pointer-events: auto;
   cursor: ew-resize;
-  touch-action: pan-y pinch-zoom;
+  /* A finger on the handle always drags, whatever direction it starts in. */
+  touch-action: pinch-zoom;
   -webkit-touch-callout: none;
 }
 
@@ -128,7 +129,6 @@
   top: var(--cs-along);
   left: var(--compare-handle-offset, 50%);
   cursor: ns-resize;
-  touch-action: pan-x pinch-zoom;
 }
 
 .compare-slide[data-cs-drag='container'] {

@@ -23,3 +23,5 @@ Why things are the way they are. Add a new entry when you change one; do not rew
 10. **`dragArea` defaults to `handle`,** as planned. `container` feels better on horizontal sliders, but blocks page scrolling on vertical ones.
 
 11. **TypeScript 6, not 7.** The linter (`typescript-eslint` 8) does not support 7 yet.
+
+12. **A running drag blocks page scrolling.** `touch-action` alone is not enough: on some phones a curved swipe turned into a scroll and cancelled the drag. The handle therefore allows no scrolling, and a `touchmove` listener stops it while a drag runs. The cost is a listener that is not passive, only on the slider itself.

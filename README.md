@@ -7,7 +7,7 @@ A before/after image slider for any website. Drag, tap, click or use the keyboar
 - **Any stack:** plain HTML, React, Vue, or a custom element for Svelte, Angular, Solid and others
 - **Any input:** mouse, touch, pen, keyboard and screen readers
 - **Four directions:** horizontal or vertical, normal or reversed
-- **Small:** about 4.7 KiB of JavaScript and 1.6 KiB of CSS (gzip), with no dependencies
+- **Small:** about 4.7 KiB of JavaScript and 1.5 KiB of CSS (gzip), with no dependencies
 - **Safe:** no HTML injection, no network requests, no tracking
 - **Typed:** written in strict TypeScript
 

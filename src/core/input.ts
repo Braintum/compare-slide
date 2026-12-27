@@ -142,6 +142,16 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
     { signal },
   );
 
+  // A finger rarely moves in a straight line. Once it drags, the page must not scroll and end the
+  // drag. A second finger can still zoom.
+  root.addEventListener(
+    'touchmove',
+    (event) => {
+      if (press?.dragging && event.touches.length === 1 && event.cancelable) event.preventDefault();
+    },
+    { signal, passive: false },
+  );
+
   root.addEventListener(
     'pointerup',
     (event) => {

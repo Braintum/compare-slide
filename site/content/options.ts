@@ -62,7 +62,7 @@ export const options: OptionDoc[] = [
     type: "'handle' | 'container'",
     value: code("'handle'"),
     attribute: 'drag-area',
-    text: 'Where a drag can start. With <code>container</code>, vertical sliders block page scrolling on touch screens, so keep <code>handle</code> for those.',
+    text: 'Where a drag can start. Once it has started, the page does not scroll until the finger lifts. With <code>container</code>, vertical sliders block page scrolling on touch screens, so keep <code>handle</code> for those.',
     scene: 'valley',
     choices: [
       ['handle', { dragArea: 'handle' }],

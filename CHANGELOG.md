@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer]
 First release candidate.
 
 - Before/after slider, horizontal and vertical, with reverse
-- Mouse, touch, pen and keyboard input
+- Mouse, touch, pen and keyboard input. A drag keeps going when the finger moves in a curve
 - Labels, custom handle and CSS variables
 - `<picture>`, `srcset` and transparent images
 - React and Vue components, `<compare-slide>` custom element, script-tag files

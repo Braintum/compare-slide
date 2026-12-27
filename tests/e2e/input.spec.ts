@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { events, images, open, position } from './helpers';
 
 test('drags the handle without a jump, past the edges, and to both ends', async ({ page }) => {
@@ -176,33 +176,116 @@ test('tap moves the divider on touch screens', async ({ page, hasTouch }) => {
   expect(await position(page)).toBe(25);
 });
 
-test('real touch: drags sideways, scrolls the page vertically', async ({ page }, info) => {
-  test.skip(info.project.name !== 'android', 'needs the Chrome DevTools protocol');
-  await open(
-    page,
-    { dragArea: 'container' },
-    `<div id="c" class="frame">${images()}</div><div style="height:3000px"></div>`,
-  );
+type Point = [number, number];
+
+/** Moves a real finger along the points, through the Chrome DevTools protocol. */
+async function swipe(page: Page, ...points: Point[]) {
   const cdp = await page.context().newCDPSession(page);
-  const swipe = async (from: [number, number], to: [number, number]) => {
-    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
-      cdp.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: points.map(([x, y]) => ({ x, y })),
-      });
-    await send('touchStart', [from]);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at: Point[]) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: at.map(([x, y]) => ({ x, y })),
+    });
+  await send('touchStart', [points[0]!]);
+  for (const [n, to] of points.slice(1).entries()) {
+    const from = points[n]!;
     for (let i = 1; i <= 10; i++) {
       const at = (axis: 0 | 1) => from[axis] + ((to[axis] - from[axis]) * i) / 10;
       await send('touchMove', [[at(0), at(1)]]);
       await page.waitForTimeout(16);
     }
-    await send('touchEnd', []);
-  };
-  await swipe([60, 50], [240, 60]);
-  expect(await position(page)).toBeCloseTo(80, 0);
-  expect(await page.evaluate(() => scrollY)).toBe(0);
+  }
+  await send('touchEnd', []);
+}
 
-  await swipe([60, 180], [64, 20]);
+/** A page that can scroll both up and down, with the comparison at the top of the screen. */
+async function openScrolled(page: Page, options: Parameters<typeof open>[1]) {
+  await open(
+    page,
+    options,
+    `<div style="height:600px"></div><div id="c" class="frame">${images()}</div><div style="height:3000px"></div>`,
+  );
+  await page.evaluate(() => scrollTo(0, 600));
+}
+
+test('real touch: drags sideways, scrolls the page vertically', async ({ page }, info) => {
+  test.skip(info.project.name !== 'android', 'needs the Chrome DevTools protocol');
+  await openScrolled(page, { dragArea: 'container' });
+  await swipe(page, [60, 50], [240, 60]);
   expect(await position(page)).toBeCloseTo(80, 0);
-  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(50);
+  expect(await page.evaluate(() => scrollY)).toBe(600);
+
+  await swipe(page, [60, 180], [64, 20]);
+  expect(await position(page)).toBeCloseTo(80, 0);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(650);
+});
+
+for (const dragArea of ['handle', 'container'] as const) {
+  for (const [name, bend] of [
+    ['down', 90],
+    ['up', -90],
+  ] as const) {
+    test(`real touch: a drag from the ${dragArea} survives a curve ${name}`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== 'android', 'needs the Chrome DevTools protocol');
+      await openScrolled(page, { dragArea });
+      // Sideways, then mostly vertical, then sideways again.
+      await swipe(page, [150, 100], [180, 104], [190, 100 + bend], [250, 100 + bend]);
+      const log = await page.evaluate(() => window.log);
+      expect(log.at(-1)).toEqual(['dragend', { position: expect.any(Number), cancelled: false }]);
+      expect(await position(page)).toBeGreaterThan(80);
+      expect(await page.evaluate(() => scrollY)).toBe(600);
+    });
+  }
+}
+
+test('real touch: a steep pull on the handle drags instead of scrolling', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'android', 'needs the Chrome DevTools protocol');
+  await openScrolled(page, {});
+  await swipe(page, [150, 100], [170, 20], [250, 20]);
+  expect(await position(page)).toBeGreaterThan(80);
+  expect(await page.evaluate(() => scrollY)).toBe(600);
+});
+
+test('keeps the browser from scrolling only while a drag is running', async ({ page }) => {
+  await open(page, { dragArea: 'container' });
+  const blocked = await page.evaluate(() => {
+    const root = document.querySelector<HTMLElement>('#c')!;
+    root.setPointerCapture = () => {};
+    const pointer = (type: string, clientX: number, clientY: number) =>
+      root.dispatchEvent(
+        new PointerEvent(type, {
+          isPrimary: true,
+          pointerId: 1,
+          pointerType: 'touch',
+          clientX,
+          clientY,
+        }),
+      );
+    /** Whether the slider stopped the browser from handling a finger movement. */
+    const touch = (fingers = 1) => {
+      const event = new Event('touchmove', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'touches', { value: Array(fingers).fill({}) });
+      return !root.dispatchEvent(event);
+    };
+    pointer('pointerdown', 60, 100);
+    const pressed = touch();
+    pointer('pointermove', 62, 130);
+    const scrolling = touch();
+    pointer('pointermove', 120, 130);
+    const dragging = touch();
+    const pinching = touch(2);
+    pointer('pointerup', 120, 130);
+    return { pressed, scrolling, dragging, pinching, after: touch() };
+  });
+  expect(blocked).toEqual({
+    pressed: false,
+    scrolling: false,
+    dragging: true,
+    pinching: false,
+    after: false,
+  });
 });
