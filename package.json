@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/Braintum/compare-slide.git"
   },
-  "homepage": "https://github.com/Braintum/compare-slide#readme",
+  "homepage": "https://compare-slide.braintum.com",
   "bugs": "https://github.com/Braintum/compare-slide/issues",
   "type": "module",
   "keywords": [
@@ -48,7 +48,10 @@
       "types": "./dist/vue/index.d.ts",
       "default": "./dist/vue/index.js"
     },
-    "./style.css": "./dist/style.css",
+    "./style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/style.css"
+    },
     "./package.json": "./package.json"
   },
   "files": [

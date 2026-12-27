@@ -78,6 +78,16 @@ await Promise.all(
     .split('\n')
     .map(async (file) => {
       const text = await readFile(file, 'utf8');
-      await writeFile(file, text.replace(/(from\s+|import\()'(\.[^']*)'/g, "$1'$2.js'"));
+      await writeFile(
+        file,
+        text.replace(
+          /(from\s+|import\()(['"])(\.[^'"]*)\2/g,
+          (_, start, quote, path) =>
+            `${start}${quote}${/^\.\.?$/.test(path) ? `${path}/index` : path}.js${quote}`,
+        ),
+      );
     }),
 );
+
+// Lets TypeScript accept `import 'compare-slide/style.css'` without a bundler's own types.
+await writeFile('dist/style.css.d.ts', 'export {};\n');

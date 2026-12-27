@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
 
-## 1.0.0-rc.0 (unreleased)
+## 1.0.0-rc.0 (2026-12-28)
 
 First release candidate.
 

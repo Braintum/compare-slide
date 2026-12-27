@@ -1,8 +1,8 @@
 // Packs the library, installs the tarball in an empty project and uses it like a customer would.
 import { execFile } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 import { build } from 'vite';
@@ -82,6 +82,7 @@ for (const html of [
 import { defineCompareSlideElement, type CompareSlideElement } from 'compare-slide/element';
 import { CompareSlide as ReactSlide } from 'compare-slide/react';
 import { CompareSlide as VueSlide } from 'compare-slide/vue';
+import 'compare-slide/style.css';
 const plugin: ComparePlugin = { id: 'x', install: ({ onRender }) => onRender((s) => s.position.toFixed()) };
 const c = new CompareSlide('#x', { orientation: 'vertical', plugins: [plugin] });
 c.on('change', (d: ChangeDetail) => d.position);
@@ -135,6 +136,17 @@ export const vue = VueSlide;
     check('types with Node resolution', () =>
       tsc('--module', 'nodenext', '--moduleResolution', 'nodenext'),
     ),
+    check('imports inside the type files point to real files', async () => {
+      const dist = join(dir, 'node_modules/compare-slide/dist');
+      const files = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith('.d.ts'));
+      for (const file of files) {
+        const text = await readFile(join(dist, file), 'utf8');
+        for (const [, path] of text.matchAll(/(?:from\s+|import\()['"](\.[^'"]*)['"]/g)) {
+          assert(path.endsWith('.js'), `${file} imports ${path} without an extension`);
+          await access(join(dist, dirname(file), path.replace(/\.js$/, '.d.ts')));
+        }
+      }
+    }),
     check('importing the core leaves out everything optional', async () => {
       const [result] = await build({
         root: dir,

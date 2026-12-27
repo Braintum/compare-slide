@@ -8,7 +8,7 @@
 | Firefox                      | 121     | Firefox 162                                 |
 | Safari, all iOS browsers     | 16      | WebKit 27.2, desktop and emulated iPhone 14 |
 
-Tests run with Playwright 1.66 (27 December 2026). The minimum versions come from the build target and have **not** been run. Internet Explorer is not supported.
+Tests run with Playwright 1.66 (28 December 2026). The minimum versions come from the build target and have **not** been run. Internet Explorer is not supported.
 
 **Not tested yet:** real phones and tablets, pens, Samsung Internet, and in-app browsers such as Instagram's. Emulation covers layout, taps and, in Chromium, real touch scrolling. It does not cover Safari's touch handling on a real iPhone.
 
