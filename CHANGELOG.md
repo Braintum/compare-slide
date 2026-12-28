@@ -2,6 +2,10 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
 
+## 1.0.0 (2026-12-28)
+
+First stable release. The code is the same as in 1.0.0-rc.1.
+
 ## 1.0.0-rc.1 (2026-12-28)
 
 - New option `hover` (`data-hover`): the divider follows the mouse without a press

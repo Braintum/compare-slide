@@ -2,14 +2,14 @@
 
 Checked on 27 December 2026. JavaScript size uses the same method for all: import everything, bundle, minify, gzip level 9, without React (`npm run bench`). CSS is not included, except where a library ships it inside its JavaScript.
 
-| Library                 | Version    | License | JS gzip (bytes) |
-| ----------------------- | ---------- | ------- | --------------- |
-| `image-compare-viewer`  | 1.6.2      | MIT     | 3,376           |
-| `react-compare-slider`  | 4.0.0      | MIT     | 3,419           |
-| `img-comparison-slider` | 8.0.7      | MIT     | 3,688           |
-| `compare-slide`         | 1.0.0-rc.1 | MIT     | 4,951           |
-| `compare-slide/react`   | 1.0.0-rc.1 | MIT     | 5,597           |
-| `beerslider`            | 1.0.3      | MIT     | 9,021           |
+| Library                 | Version | License | JS gzip (bytes) |
+| ----------------------- | ------- | ------- | --------------- |
+| `image-compare-viewer`  | 1.6.2   | MIT     | 3,376           |
+| `react-compare-slider`  | 4.0.0   | MIT     | 3,419           |
+| `img-comparison-slider` | 8.0.7   | MIT     | 3,688           |
+| `compare-slide`         | 1.0.0   | MIT     | 4,951           |
+| `compare-slide/react`   | 1.0.0   | MIT     | 5,597           |
+| `beerslider`            | 1.0.3   | MIT     | 9,021           |
 
 So compare-slide is **not** the smallest, and we should not say it is.
 

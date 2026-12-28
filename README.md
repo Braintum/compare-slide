@@ -13,7 +13,7 @@ A before/after image slider for any website. Drag, tap, click or use the keyboar
 
 **[Live demo](https://compare-slide.braintum.com)** · [Examples](https://compare-slide.braintum.com/examples/) · [Documentation](https://compare-slide.braintum.com/docs/)
 
-> **Status:** 1.0 release candidate. Please [report problems](https://github.com/Braintum/compare-slide/issues).
+Found a problem? Please [report it](https://github.com/Braintum/compare-slide/issues).
 
 ## Install
 
