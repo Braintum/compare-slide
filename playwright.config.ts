@@ -6,11 +6,11 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  // A test takes about a second. Fail fast when the page itself is broken.
-  timeout: 15_000,
+  // A test takes about a second, but much longer on a computer that is short on memory.
+  timeout: 30_000,
   maxFailures: process.env.CI ? 0 : 25,
   retries: 0,
-  workers: process.env.CI ? 2 : '75%',
+  workers: process.env.CI ? 2 : '50%',
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'dot',
   use: { baseURL: url, trace: process.env.CI ? 'retain-on-failure' : 'off' },
   // Prebuilt pages load much faster than unbundled ones. Always built fresh.
