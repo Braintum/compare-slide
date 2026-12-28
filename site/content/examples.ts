@@ -142,6 +142,16 @@ export const examples: Example[] = [
 </div>`,
   },
   {
+    id: 'follow-mouse',
+    category: 'basics',
+    title: 'Follow the mouse',
+    text: 'The divider moves as soon as the mouse is over the image. Touch and keyboard work as usual.',
+    html: `
+<div data-compare-slide data-hover data-slider-label="Dashboard, follows the mouse">
+{{app}}
+</div>`,
+  },
+  {
     id: 'square-crop',
     category: 'basics',
     title: 'Fixed shape',
@@ -314,26 +324,6 @@ for (const button of document.querySelectorAll('.picks button')) {
     gallery.update({ sliderLabel: name, position: 50 });
   });
 }`,
-  },
-  {
-    id: 'follow-mouse',
-    category: 'code',
-    title: 'Follow the mouse',
-    text: 'The divider moves with the pointer. Touch and keyboard keep working as usual.',
-    html: `
-<div id="follow">
-{{app}}
-</div>`,
-    js: `
-import CompareSlide from 'compare-slide';
-
-const follow = new CompareSlide('#follow', { sliderLabel: 'Dashboard, follows the mouse' });
-
-follow.element.addEventListener('pointermove', (event) => {
-  if (event.pointerType !== 'mouse') return;
-  const { left, width } = follow.element.getBoundingClientRect();
-  follow.setPosition(((event.clientX - left) / width) * 100);
-});`,
   },
   {
     id: 'intro',

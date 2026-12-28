@@ -43,6 +43,7 @@ export const CompareSlide = defineComponent({
     position: Number,
     disabled: flag,
     clickToMove: flag,
+    hover: flag,
     keyboard: flag,
     keyboardStep: Number,
     dragArea: String as PropType<DragArea>,

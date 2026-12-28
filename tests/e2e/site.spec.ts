@@ -53,6 +53,28 @@ test('playground writes code for the chosen settings', async ({ page }) => {
   await expect(code).not.toContainText('vertical');
 });
 
+test('hover is shown on the home page, in the playground and in the docs', async ({ page }) => {
+  await page.goto('/');
+  const code = page.locator('#snippet');
+  await expect(code).not.toContainText('data-hover');
+  await page.getByLabel('Slide on hover').check();
+  await expect(code).toContainText('data-hover');
+
+  const follow = async (name: string) => {
+    const slider = page.getByRole('slider', { name });
+    const frame = page.locator('.compare-slide').filter({ has: slider });
+    await frame.scrollIntoViewIfNeeded();
+    const box = (await frame.boundingBox())!;
+    await frame.hover({ position: { x: box.width / 4, y: box.height / 4 } });
+    await expect.poll(async () => Math.round(Number(await slider.inputValue()))).toBe(25);
+  };
+  await follow('Dashboard, slides on hover');
+  await page.goto('/examples/');
+  await follow('Dashboard, follows the mouse');
+  await page.goto('/docs/');
+  await expect(page.locator('[data-option="hover"] .compare-slide')).toBeVisible();
+});
+
 test('docs previews, methods and event log respond', async ({ page }) => {
   await page.goto('/docs/');
   const option = page.locator('[data-option="orientation"]');

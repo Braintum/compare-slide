@@ -82,6 +82,18 @@ export const options: OptionDoc[] = [
     ],
   },
   {
+    name: 'hover',
+    type: 'boolean',
+    value: code('false'),
+    attribute: 'hover',
+    text: 'The divider follows the mouse, with no button pressed, and stays where the mouse leaves. Pressing starts a drag from anywhere on the image. Touch screens cannot hover, so fingers drag as usual.',
+    scene: 'valley',
+    choices: [
+      ['true', { hover: true }],
+      ['false', { hover: false }],
+    ],
+  },
+  {
     name: 'disabled',
     type: 'boolean',
     value: code('false'),

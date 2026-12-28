@@ -24,6 +24,7 @@ Tests run with Playwright 1.66 (28 December 2026). The minimum versions come fro
 
 - **Vertical sliders with `dragArea: 'container'` block page scrolling** on touch screens when the finger starts on the image. Keep the default `'handle'` for vertical sliders on phones.
 - **Scrolling and dragging:** a finger on the handle always drags and never scrolls the page. With `dragArea: 'container'`, a finger elsewhere on a horizontal slider scrolls the page if it starts up or down, and drags if it starts sideways. Once a drag has started, the page stays still until the finger lifts, even if the movement curves.
+- **`hover` needs a mouse.** Fingers cannot hover, so on touch screens the slider is dragged as usual. A hovering pen should work too, but has not been tested.
 - **Carousels:** inside a horizontally scrolling carousel, dragging the slider will not scroll the carousel.
 - **iOS back gesture:** a swipe from the very edge of the screen may go back instead of moving a full-width slider.
 - **Images must be direct children.** `<figure>`, links and videos are not supported as layers.

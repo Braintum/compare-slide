@@ -17,6 +17,7 @@ describe('options', () => {
     { position: '50' },
     { orientation: 'diagonal' },
     { reverse: 1 },
+    { hover: 'yes' },
     { keyboardStep: 0 },
     { labels: { enabled: 'yes' } },
     { labels: null },

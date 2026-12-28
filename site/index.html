@@ -194,6 +194,19 @@ defineCompareSlideElement();
 
           <div class="feature">
             <div>
+              <h3>Slides on hover, if you like</h3>
+              <p>
+                Add <code>data-hover</code> and the divider follows the mouse without a click. On
+                touch screens, people drag as usual.
+              </p>
+            </div>
+            <div data-compare-slide data-hover data-slider-label="Dashboard, slides on hover">
+              {{app}}
+            </div>
+          </div>
+
+          <div class="feature">
+            <div>
               <h3>Fits your design</h3>
               <p>Change colors, sizes and corners with CSS variables. No overrides needed.</p>
               <div class="choices" id="looks" role="group" aria-label="Look">
@@ -218,7 +231,7 @@ defineCompareSlideElement();
           <dl class="facts">
             <div>
               <dt>Small</dt>
-              <dd>4.7 KiB of JavaScript and 1.5 KiB of CSS, gzipped.</dd>
+              <dd>4.8 KiB of JavaScript and 1.5 KiB of CSS, gzipped.</dd>
             </div>
             <div>
               <dt>No dependencies</dt>
@@ -308,6 +321,7 @@ defineCompareSlideElement();
               <label class="check"
                 ><input type="checkbox" name="clickToMove" checked /> Click to move</label
               >
+              <label class="check"><input type="checkbox" name="hover" /> Slide on hover</label>
               <label class="check"><input type="checkbox" name="disabled" /> Disabled</label>
             </fieldset>
             <fieldset>

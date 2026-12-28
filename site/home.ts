@@ -120,6 +120,7 @@ function readForm(): CompareSlideOptions {
     aspectRatio: text('aspectRatio'),
     reverse: data.has('reverse'),
     clickToMove: data.has('clickToMove'),
+    hover: data.has('hover'),
     disabled: data.has('disabled'),
     labels: { enabled: data.has('labels'), before: text('before'), after: text('after') },
   };

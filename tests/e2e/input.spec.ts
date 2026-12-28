@@ -289,3 +289,71 @@ test('keeps the browser from scrolling only while a drag is running', async ({ p
     after: false,
   });
 });
+
+test('hover follows the mouse without a press, a drag event or focus', async ({ page }) => {
+  await open(page, { hover: true });
+  const { mouse } = page;
+  await mouse.move(75, 30);
+  await expect.poll(() => position(page)).toBe(25);
+  await mouse.move(240, 150, { steps: 3 });
+  await expect.poll(() => position(page)).toBe(80);
+  // A fast exit still reaches the edge, and the divider stays there.
+  await mouse.move(500, 100);
+  await expect.poll(() => position(page)).toBe(100);
+  expect([...new Set(await events(page))]).toEqual(['change']);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+
+  // The keyboard still works while the mouse rests on the image.
+  await mouse.move(150, 30);
+  await expect.poll(() => position(page)).toBe(50);
+  await page.getByRole('slider').press('ArrowRight');
+  await page.waitForTimeout(100);
+  expect(await position(page)).toBe(51);
+
+  // Pressing drags from anywhere and keeps going outside the frame.
+  await mouse.down();
+  await mouse.move(60, 400, { steps: 3 });
+  await expect.poll(() => position(page)).toBeCloseTo(20);
+  await mouse.up();
+  expect(await events(page)).toContain('dragend');
+});
+
+test('hover works vertically, and stops when turned off or disabled', async ({ page }) => {
+  await open(page, { hover: true, orientation: 'vertical' });
+  const update = (options: object) =>
+    page.evaluate(
+      (options) => window.CompareSlide.get(document.querySelector('#c')!)!.update(options),
+      options,
+    );
+  await page.mouse.move(30, 50);
+  await expect.poll(() => position(page)).toBe(25);
+  for (const options of [{ disabled: true }, { disabled: false, hover: false }]) {
+    await update(options);
+    await page.mouse.move(30, 150, { steps: 3 });
+    await page.waitForTimeout(100);
+    expect(await position(page)).toBe(25);
+  }
+});
+
+test('hover ignores touch and measures once per visit', async ({ page }) => {
+  await open(page, { hover: true });
+  const result = await page.evaluate(async () => {
+    const root = document.querySelector<HTMLElement>('#c')!;
+    const ui = root.querySelector<HTMLElement>('.compare-slide__ui')!;
+    let reads = 0;
+    const original = ui.getBoundingClientRect.bind(ui);
+    ui.getBoundingClientRect = () => (reads++, original());
+    const send = async (type: string, pointerType: string, clientX: number) => {
+      root.dispatchEvent(new PointerEvent(type, { pointerType, pointerId: 1, clientX }));
+      await new Promise(requestAnimationFrame);
+    };
+    const get = () => window.CompareSlide.get(root)!.getPosition();
+    await send('pointerenter', 'touch', 30);
+    await send('pointermove', 'touch', 30);
+    const touch = get();
+    await send('pointerenter', 'mouse', 60);
+    for (const x of [60, 90, 120]) await send('pointermove', 'mouse', x);
+    return { touch, mouse: get(), reads };
+  });
+  expect(result).toEqual({ touch: 50, mouse: 40, reads: 1 });
+});

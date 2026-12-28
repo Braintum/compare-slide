@@ -48,13 +48,23 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
       : toPercent(event.clientX - rect.left, rect.width);
   };
 
+  /** A finger cannot hover, so touch never does. */
+  const hovers = (event: PointerEvent) => host.options().hover && event.pointerType !== 'touch';
+
   const flush = () => {
     cancelAnimationFrame(frame);
     frame = 0;
-    if (press?.dragging && latest) {
+    if (latest && press?.dragging) {
       host.move(dragPosition(locate(latest), press.start, press.from), 'pointer');
+    } else if (latest && !press && hovers(latest) && !host.options().disabled) {
+      host.move(locate(latest), 'pointer');
     }
     latest = null;
+  };
+
+  const queue = (event: PointerEvent) => {
+    latest = event;
+    frame ||= requestAnimationFrame(flush);
   };
 
   const startDrag = () => {
@@ -83,12 +93,13 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
       if (press || o.disabled || !event.isPrimary || event.button !== 0) return;
       if (host.gesture(event)) return;
       const onHandle = view.handle.contains(event.target as Node);
-      const draggable = onHandle || o.dragArea === 'container';
+      const draggable = onHandle || o.dragArea === 'container' || hovers(event);
       if (!draggable && !o.clickToMove) return;
 
       rect = view.ui.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const start = locate(event);
+      latest = null;
       press = {
         id: event.pointerId,
         x: event.clientX,
@@ -127,6 +138,8 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
   root.addEventListener(
     'pointermove',
     (event) => {
+      // A button held without a press belongs to someone else, such as a text selection.
+      if (!press && !event.buttons && hovers(event)) queue(event);
       if (event.pointerId !== press?.id) return;
       const dx = Math.abs(event.clientX - press.x);
       const dy = Math.abs(event.clientY - press.y);
@@ -136,8 +149,18 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
         if (host.options().clickToMove) press.from = press.start;
         startDrag();
       }
-      latest = event;
-      frame ||= requestAnimationFrame(flush);
+      queue(event);
+    },
+    { signal },
+  );
+
+  // Hovering measures the frame once per visit. Leaving counts as a last move, so a fast mouse
+  // still reaches the edge.
+  root.addEventListener('pointerenter', () => !press && remeasure(), { signal });
+  root.addEventListener(
+    'pointerleave',
+    (event) => {
+      if (!press && !event.buttons && hovers(event)) queue(event);
     },
     { signal },
   );

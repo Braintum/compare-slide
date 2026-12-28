@@ -5,9 +5,9 @@
 A before/after image slider for any website. Drag, tap, click or use the keyboard to reveal one image over another.
 
 - **Any stack:** plain HTML, React, Vue, or a custom element for Svelte, Angular, Solid and others
-- **Any input:** mouse, touch, pen, keyboard and screen readers
+- **Any input:** mouse, touch, pen, keyboard and screen readers. Optionally slides on hover
 - **Four directions:** horizontal or vertical, normal or reversed
-- **Small:** about 4.7 KiB of JavaScript and 1.5 KiB of CSS (gzip), with no dependencies
+- **Small:** about 4.8 KiB of JavaScript and 1.5 KiB of CSS (gzip), with no dependencies
 - **Safe:** no HTML injection, no network requests, no tracking
 - **Typed:** written in strict TypeScript
 

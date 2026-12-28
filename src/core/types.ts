@@ -25,6 +25,8 @@ export interface CompareSlideOptions {
   disabled?: boolean;
   /** Move the divider to where the user clicks or taps. Default `true`. */
   clickToMove?: boolean;
+  /** Follow the mouse without a button pressed. Touch keeps dragging. Default `false`. */
+  hover?: boolean;
   /** Allow keyboard control. Default `true`. */
   keyboard?: boolean;
   /** Percentage points per arrow key press. Shift moves ten times as far. Default `1`. */
