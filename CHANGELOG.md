@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
 
+## Unreleased
+
+- New optional module `compare-slide/plugins/zoom`: zoom and pan all images together while the divider stays in place. Works with every mode and in full screen
+- Plugins: several plugins can use `claimGesture`, which can now also return `'drag'`. New `cancelPress()`
+
 ## 1.2.0 (2027-01-01)
 
 - New optional module `compare-slide/plugins/fullscreen`: a button that shows the comparison on the whole screen. Works with every mode

@@ -159,6 +159,24 @@ describe('plugins', () => {
     expect(owner).toHaveBeenCalledOnce();
   });
 
+  it('asks the plugin with the mode last, and stops at the first that keeps the press', () => {
+    const log: string[] = [];
+    const gesture = (id: string, answer: boolean | 'drag', mode = false) =>
+      plugin(id, (context) => {
+        if (mode) context.claimMode(id);
+        context.claimGesture(() => {
+          log.push(id);
+          return answer;
+        });
+      });
+    make({
+      plugins: [gesture('mode', true, true), gesture('a', 'drag'), gesture('b', false)],
+    });
+    const press = { bubbles: true, isPrimary: true, button: 0 };
+    root().dispatchEvent(new PointerEvent('pointerdown', press));
+    expect(log).toEqual(['a', 'b', 'mode']);
+  });
+
   it('moves with the keyboard', () => {
     const c = make({ keyboardStep: 5 });
     const input = root().querySelector('input')!;
@@ -193,11 +211,9 @@ describe('plugins', () => {
   it('rejects duplicates, missing requirements and double claims', () => {
     const noop = () => {};
     const mode = (id: string) => plugin(id, (context) => context.claimMode(id));
-    const gesture = (id: string) => plugin(id, (context) => context.claimGesture(() => true));
     expect(() => make({ plugins: [plugin('a', noop), plugin('a', noop)] })).toThrow('Duplicate');
     expect(() => make({ plugins: [plugin('a', noop, ['b'])] })).toThrow('needs b');
     expect(() => make({ plugins: [mode('a'), mode('b')] })).toThrow('owns the mode');
-    expect(() => make({ plugins: [gesture('a'), gesture('b')] })).toThrow('owns the gesture');
   });
 
   it('renders with state, carries sources and schedules frames', async () => {

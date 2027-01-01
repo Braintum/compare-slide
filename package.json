@@ -78,6 +78,14 @@
       "types": "./dist/style.css.d.ts",
       "default": "./dist/plugins/fullscreen/style.css"
     },
+    "./plugins/zoom": {
+      "types": "./dist/plugins/zoom/index.d.ts",
+      "default": "./dist/plugins/zoom/index.js"
+    },
+    "./plugins/zoom/style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/plugins/zoom/style.css"
+    },
     "./style.css": {
       "types": "./dist/style.css.d.ts",
       "default": "./dist/style.css"

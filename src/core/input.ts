@@ -1,5 +1,5 @@
 import { dragPosition, keyPosition, toPercent } from './geometry';
-import type { Locate, ResolvedOptions } from './types';
+import type { GestureHandler, Locate, ResolvedOptions } from './types';
 import type { View } from './view';
 
 export interface InputHost {
@@ -9,7 +9,7 @@ export interface InputHost {
   dragStart(): void;
   dragEnd(cancelled: boolean): void;
   /** Lets a plugin claim the press. */
-  gesture(event: PointerEvent): boolean;
+  gesture: GestureHandler;
   /** Lets a mode decide which position a pointer means. */
   locate(...args: Parameters<Locate>): number | undefined;
 }
@@ -83,13 +83,14 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
 
   const finish = (cancelled: boolean) => {
     if (!press) return;
-    const { id, dragging } = press;
+    const { id, draggable, dragging } = press;
     if (cancelled) latest = null;
     flush();
     press = null;
     rect = null;
     view.attribute('dragging', null);
-    if (root.hasPointerCapture(id)) root.releasePointerCapture(id);
+    // Without a drag of ours, the capture belongs to a plugin.
+    if (draggable && root.hasPointerCapture(id)) root.releasePointerCapture(id);
     if (dragging) host.dragEnd(cancelled);
   };
 
@@ -98,9 +99,10 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
     (event) => {
       const o = host.options();
       if (press || o.disabled || !event.isPrimary || event.button !== 0) return;
-      if (host.gesture(event)) return;
+      const kept = host.gesture(event);
+      if (kept === true) return;
       const onHandle = view.handle.contains(event.target as Node);
-      const draggable = onHandle || o.dragArea === 'container' || hovers(event);
+      const draggable = onHandle || (!kept && (o.dragArea === 'container' || hovers(event)));
       if (!draggable && !o.clickToMove) return;
 
       rect = view.ui.getBoundingClientRect();

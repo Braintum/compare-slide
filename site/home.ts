@@ -3,6 +3,8 @@ import * as modes from 'compare-slide/plugins/modes';
 import 'compare-slide/plugins/modes/style.css';
 import { fullscreen } from 'compare-slide/plugins/fullscreen';
 import 'compare-slide/plugins/fullscreen/style.css';
+import { zoom } from 'compare-slide/plugins/zoom';
+import 'compare-slide/plugins/zoom/style.css';
 import { $, $$, choices, slider } from './common';
 import { tokens, type Lang } from './highlight';
 import { snippet, type Extra, type Format, type Mode } from './snippets';
@@ -46,6 +48,8 @@ choices($('#directions'), (button) =>
   slider('#direction-demo').update(JSON.parse(button.dataset.set!) as CompareSlideOptions),
 );
 
+const plugins = { ...modes, fullscreen, zoom };
+
 /** Plugins cannot change later, so this starts the slider again and keeps its position. */
 function start(element: HTMLElement, extras: Extra[], options: CompareSlideOptions = {}) {
   const old = CompareSlide.get(element);
@@ -54,12 +58,14 @@ function start(element: HTMLElement, extras: Extra[], options: CompareSlideOptio
   return new CompareSlide(element, {
     position,
     ...options,
-    plugins: extras.map((name) => (name === 'fullscreen' ? fullscreen() : modes[name]())),
+    plugins: extras.map((name) => plugins[name]()),
   });
 }
 const modeDemo = $<HTMLElement>('#mode-demo');
-choices($('#modes'), (button) => start(modeDemo, [button.dataset.mode as Mode, 'fullscreen']));
-start(modeDemo, ['circle', 'fullscreen']);
+choices($('#modes'), (button) =>
+  start(modeDemo, [button.dataset.mode as Mode, 'zoom', 'fullscreen']),
+);
+start(modeDemo, ['circle', 'zoom', 'fullscreen']);
 
 const keyboard = slider('#keyboard-demo');
 const range = $<HTMLInputElement>('.compare-slide__range', keyboard.element);
@@ -168,9 +174,10 @@ const showCode = () => {
 };
 const apply = () => {
   const data = new FormData(form);
-  const chosen = [data.get('mode'), data.has('fullscreen') && 'fullscreen'].filter(
-    Boolean,
-  ) as Extra[];
+  const chosen = [
+    data.get('mode'),
+    ...['zoom', 'fullscreen'].filter((name) => data.has(name)),
+  ].filter(Boolean) as Extra[];
   if (chosen.join() !== extras.join()) {
     extras = chosen;
     demo = start(demo.element, extras, readForm());

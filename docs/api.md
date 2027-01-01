@@ -21,27 +21,27 @@ new CompareSlide(target, options);
 
 In HTML, use the attribute with a `data-` prefix on a `data-compare-slide` container, or without a prefix on `<compare-slide>`. Options passed in JavaScript win over `data-` attributes. For on/off attributes, an empty value or `true` means on and `false` means off.
 
-| Option           | Attribute         | Default               | Meaning                                                                                                 |
-| ---------------- | ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------- |
-| `orientation`    | `orientation`     | `'horizontal'`        | `'horizontal'` or `'vertical'`                                                                          |
-| `reverse`        | `reverse`         | `false`               | Show the before image on the right or bottom                                                            |
-| `position`       | `position`        | `50`                  | Starting position. Values outside 0–100 are clamped                                                     |
-| `disabled`       | `disabled`        | `false`               | Block user input. Methods still work                                                                    |
-| `clickToMove`    | `click-to-move`   | `true`                | Click or tap an image to move the divider there                                                         |
-| `hover`          | `hover`           | `false`               | The divider follows the mouse without a press, and a press drags from anywhere. Touch is unchanged      |
-| `keyboard`       | `keyboard`        | `true`                | Allow keyboard control                                                                                  |
-| `keyboardStep`   | `keyboard-step`   | `1`                   | Points per arrow key. Shift moves ten times as far                                                      |
-| `dragArea`       | `drag-area`       | `'handle'`            | `'container'` lets a drag start anywhere. Read [the scrolling note](browser-support.md) first           |
-| `aspectRatio`    | `aspect-ratio`    | from the first image  | CSS value such as `'16 / 9'`                                                                            |
-| `objectFit`      | `object-fit`      | `'contain'`           | `'contain'`, `'cover'` or `'fill'`                                                                      |
-| `objectPosition` | `object-position` | `'center'`            | Any CSS `object-position`                                                                               |
-| `labels.enabled` | `labels`          | `false`               | Show labels on the images                                                                               |
-| `labels.before`  | `label-before`    | `'Before'`            | Text for the first image, also read by screen readers                                                   |
-| `labels.after`   | `label-after`     | `'After'`             | Text for the second image, also read by screen readers                                                  |
-| `sliderLabel`    | `slider-label`    | `'Image comparison'`  | Accessible name. Give each comparison on a page its own                                                 |
-| `valueText`      |                   | shares of both images | `(position) => string`, read by screen readers                                                          |
-| `handle`         |                   | two arrows            | An element to show inside the handle                                                                    |
-| `plugins`        |                   | `[]`                  | [Modes](modes.md), [full screen](fullscreen.md) and your own [plugins](plugins.md). Cannot change later |
+| Option           | Attribute         | Default               | Meaning                                                                                                                  |
+| ---------------- | ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `orientation`    | `orientation`     | `'horizontal'`        | `'horizontal'` or `'vertical'`                                                                                           |
+| `reverse`        | `reverse`         | `false`               | Show the before image on the right or bottom                                                                             |
+| `position`       | `position`        | `50`                  | Starting position. Values outside 0–100 are clamped                                                                      |
+| `disabled`       | `disabled`        | `false`               | Block user input. Methods still work                                                                                     |
+| `clickToMove`    | `click-to-move`   | `true`                | Click or tap an image to move the divider there                                                                          |
+| `hover`          | `hover`           | `false`               | The divider follows the mouse without a press, and a press drags from anywhere. Touch is unchanged                       |
+| `keyboard`       | `keyboard`        | `true`                | Allow keyboard control                                                                                                   |
+| `keyboardStep`   | `keyboard-step`   | `1`                   | Points per arrow key. Shift moves ten times as far                                                                       |
+| `dragArea`       | `drag-area`       | `'handle'`            | `'container'` lets a drag start anywhere. Read [the scrolling note](browser-support.md) first                            |
+| `aspectRatio`    | `aspect-ratio`    | from the first image  | CSS value such as `'16 / 9'`                                                                                             |
+| `objectFit`      | `object-fit`      | `'contain'`           | `'contain'`, `'cover'` or `'fill'`                                                                                       |
+| `objectPosition` | `object-position` | `'center'`            | Any CSS `object-position`                                                                                                |
+| `labels.enabled` | `labels`          | `false`               | Show labels on the images                                                                                                |
+| `labels.before`  | `label-before`    | `'Before'`            | Text for the first image, also read by screen readers                                                                    |
+| `labels.after`   | `label-after`     | `'After'`             | Text for the second image, also read by screen readers                                                                   |
+| `sliderLabel`    | `slider-label`    | `'Image comparison'`  | Accessible name. Give each comparison on a page its own                                                                  |
+| `valueText`      |                   | shares of both images | `(position) => string`, read by screen readers                                                                           |
+| `handle`         |                   | two arrows            | An element to show inside the handle                                                                                     |
+| `plugins`        |                   | `[]`                  | [Modes](modes.md), [full screen](fullscreen.md), [zoom](zoom.md) and your own [plugins](plugins.md). Cannot change later |
 
 Unknown options and invalid values throw a `TypeError`.
 

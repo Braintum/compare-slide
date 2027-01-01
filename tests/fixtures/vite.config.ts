@@ -28,6 +28,11 @@ export default defineConfig({
       },
       { find: 'compare-slide/plugins/fullscreen', replacement: src('plugins/fullscreen/index.ts') },
       {
+        find: 'compare-slide/plugins/zoom/style.css',
+        replacement: src('plugins/zoom/style.css'),
+      },
+      { find: 'compare-slide/plugins/zoom', replacement: src('plugins/zoom/index.ts') },
+      {
         find: 'compare-slide/plugins/modes/style.css',
         replacement: src('plugins/modes/style.css'),
       },

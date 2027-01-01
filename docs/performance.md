@@ -8,10 +8,10 @@ Each entry bundled and minified on its own, in bytes. React and Vue themselves a
 
 | Entry                                         | gzip  | brotli | Budget (gzip) |
 | --------------------------------------------- | ----- | ------ | ------------- |
-| `compare-slide`                               | 5,002 | 4,477  | 5,120         |
-| `compare-slide/element`                       | 5,508 | 4,943  | 6,144         |
-| `compare-slide/react`                         | 5,638 | 5,080  | 6,144         |
-| `compare-slide/vue`                           | 5,699 | 5,125  | 6,144         |
+| `compare-slide`                               | 5,066 | 4,544  | 5,120         |
+| `compare-slide/element`                       | 5,576 | 5,008  | 6,144         |
+| `compare-slide/react`                         | 5,704 | 5,144  | 6,144         |
+| `compare-slide/vue`                           | 5,762 | 5,183  | 6,144         |
 | `style.css`                                   | 1,558 | 1,347  | 2,048         |
 | `compare-slide/plugins/modes`                 | 1,772 | 1,576  | 2,560         |
 | `compare-slide/plugins/modes/style.css`       | 1,782 | 1,581  | 2,048         |
@@ -19,6 +19,8 @@ Each entry bundled and minified on its own, in bytes. React and Vue themselves a
 | `compare-slide/plugins/multi-image/style.css` | 500   | 423    | 1,024         |
 | `compare-slide/plugins/fullscreen`            | 1,215 | 1,022  | 1,536         |
 | `compare-slide/plugins/fullscreen/style.css`  | 799   | 642    | 1,024         |
+| `compare-slide/plugins/zoom`                  | 2,536 | 2,258  | 2,560         |
+| `compare-slide/plugins/zoom/style.css`        | 1,554 | 1,362  | 2,048         |
 
 The plugin rows come on top of the core, and only if you import them. The modes row holds all five; a bundler keeps only the ones you use.
 
@@ -30,7 +32,7 @@ All sliders on the page moving at once for 240 frames:
 
 | Instances | Median frame | 95th percentile | Script time per frame |
 | --------- | ------------ | --------------- | --------------------- |
-| 1         | 16.7 ms      | 16.7 ms         | 0.2 ms                |
+| 1         | 16.7 ms      | 16.7 ms         | 0.1 ms                |
 | 10        | 16.7 ms      | 16.8 ms         | 0.2 ms                |
 | 50        | 16.7 ms      | 16.8 ms         | 0.4 ms                |
 

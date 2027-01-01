@@ -1,0 +1,291 @@
+/* Registered so that buttons and keys can glide. */
+@property --cs-zoom {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --cs-pan-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --cs-pan-y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.compare-slide[data-cs-zoom-glide] {
+  transition-duration: var(--compare-duration, 0.28s);
+  transition-property: --cs-zoom, --cs-pan-x, --cs-pan-y;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A clip moves along with the image it belongs to. To keep the divider where it is, each mode
+   clips at the place that ends up under the divider: (place - pan) / zoom. */
+.compare-slide[data-cs-zoom] > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-pan: var(--cs-pan-x);
+  --cs-at: calc((var(--compare-position, 50%) - var(--cs-pan)) / var(--cs-zoom));
+  --cs-left: calc(var(--cs-pan-x) / var(--cs-zoom) * -1);
+  --cs-top: calc(var(--cs-pan-y) / var(--cs-zoom) * -1);
+  --cs-right: calc((100% - var(--cs-pan-x)) / var(--cs-zoom));
+  --cs-bottom: calc((100% - var(--cs-pan-y)) / var(--cs-zoom));
+  transform: translate(var(--cs-pan-x), var(--cs-pan-y)) scale(var(--cs-zoom));
+  transform-origin: 0 0;
+}
+
+.compare-slide[data-cs-zoom][data-cs-orientation='vertical']
+  > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-pan: var(--cs-pan-y);
+}
+
+.compare-slide[data-cs-zoom]:not([data-cs-mode])
+  > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-start: inset(0 calc(100% - var(--cs-at)) 0 0);
+  --cs-end: inset(0 0 0 var(--cs-at));
+}
+
+.compare-slide[data-cs-zoom][data-cs-orientation='vertical']:not([data-cs-mode])
+  > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-start: inset(0 0 calc(100% - var(--cs-at)) 0);
+  --cs-end: inset(var(--cs-at) 0 0 0);
+}
+
+.compare-slide[data-cs-zoom][data-cs-mode='diagonal']
+  > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-a: calc((var(--cs-near) - var(--cs-pan)) / var(--cs-zoom));
+  --cs-b: calc((var(--cs-far) - var(--cs-pan)) / var(--cs-zoom));
+  --cs-line: var(--cs-a) var(--cs-top), var(--cs-b) var(--cs-bottom);
+  --cs-start: polygon(0 var(--cs-top), var(--cs-line), 0 var(--cs-bottom));
+  --cs-end: polygon(100% var(--cs-top), var(--cs-line), 100% var(--cs-bottom));
+}
+
+.compare-slide[data-cs-zoom][data-cs-mode='diagonal'][data-cs-orientation='vertical']
+  > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-line: var(--cs-left) var(--cs-a), var(--cs-right) var(--cs-b);
+  --cs-start: polygon(var(--cs-left) 0, var(--cs-line), var(--cs-right) 0);
+  --cs-end: polygon(var(--cs-left) 100%, var(--cs-line), var(--cs-right) 100%);
+}
+
+.compare-slide[data-cs-zoom][data-cs-mode='circle']
+  > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-size: calc(var(--compare-position, 50%) / var(--cs-zoom));
+  --cs-center: calc((var(--cs-x) - var(--cs-pan-x)) / var(--cs-zoom))
+    calc((var(--cs-y) - var(--cs-pan-y)) / var(--cs-zoom));
+  --cs-start: circle(calc(var(--cs-size) * var(--cs-radius, 1)) at var(--cs-center));
+  --cs-hole: radial-gradient(
+    ellipse calc(var(--cs-size) * var(--cs-radius-x, 1) + 0.01%)
+      calc(var(--cs-size) * var(--cs-radius-y, 1) + 0.01%) at var(--cs-center),
+    transparent 100%,
+    #000 100%
+  );
+}
+
+/* Each image stays in its own half. */
+.compare-slide[data-cs-zoom][data-cs-mode='side-by-side']
+  > :is(.compare-slide__before, .compare-slide__after) {
+  clip-path: inset(
+    var(--cs-top) calc(100% - var(--cs-right)) calc(100% - var(--cs-bottom)) var(--cs-left)
+  );
+}
+
+.compare-slide[data-cs-zoom][data-cs-mode='multi-image']
+  > :is(.compare-slide__before, .compare-slide__after) {
+  --cs-first: calc((var(--cs-from, 0%) - var(--cs-pan)) / var(--cs-zoom));
+  clip-path: inset(0 calc(100% - var(--cs-at)) 0 var(--cs-first));
+}
+
+.compare-slide[data-cs-zoom][data-cs-mode='multi-image'][data-cs-orientation='vertical']
+  > :is(.compare-slide__before, .compare-slide__after) {
+  clip-path: inset(var(--cs-first) 0 calc(100% - var(--cs-at)) 0);
+}
+
+/* In full screen the container is larger than the frame. This covers what sticks out. */
+.compare-slide[data-cs-zoom][data-cs-fullscreen] > .compare-slide__ui {
+  box-shadow: 0 0 0 100vmax var(--compare-fullscreen-background, #000);
+}
+
+/* One finger scrolls the page until the image is zoomed in. Two fingers always zoom the image. */
+.compare-slide[data-cs-zoom][data-cs-drag]:not([data-cs-disabled]) {
+  touch-action: pan-x pan-y;
+}
+
+.compare-slide[data-cs-zoom][data-cs-drag='container']:not([data-cs-disabled]) {
+  touch-action: pan-y;
+}
+
+.compare-slide[data-cs-zoom][data-cs-drag='container'][data-cs-orientation='vertical']:not(
+    [data-cs-disabled]
+  ) {
+  touch-action: pan-x;
+}
+
+.compare-slide:is(
+    [data-cs-zoom='in'],
+    [data-cs-zoom][data-cs-fullscreen]
+  )[data-cs-drag][data-cs-orientation]:not([data-cs-disabled]) {
+  touch-action: none;
+}
+
+.compare-slide[data-cs-zoom='in'][data-cs-drag][data-cs-orientation]:not([data-cs-disabled]) {
+  cursor: grab;
+}
+
+.compare-slide[data-cs-zoom='in'][data-cs-drag][data-cs-orientation][data-cs-panning]:not(
+    [data-cs-disabled]
+  ) {
+  cursor: grabbing;
+}
+
+/* Buttons. A row stays clear of the handle, and so does a column on a vertical slider. */
+.compare-slide__zoom {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+  cursor: auto;
+  background: var(--compare-label-background, rgb(17 24 39 / 78%));
+  border-radius: 10px;
+}
+
+.compare-slide__zoom[class*='--top'] {
+  top: 12px;
+}
+
+.compare-slide__zoom[class*='--bottom'] {
+  bottom: 12px;
+}
+
+.compare-slide__zoom[class*='left'] {
+  left: 12px;
+}
+
+.compare-slide__zoom[class*='right'] {
+  right: 12px;
+}
+
+.compare-slide:is([data-cs-orientation='vertical'], [data-cs-mode='toggle']) .compare-slide__zoom {
+  flex-direction: column-reverse;
+}
+
+/* The reset button comes and goes, so it sits where it does not push the others. */
+.compare-slide[data-cs-orientation='horizontal']:not([data-cs-mode='toggle'])
+  .compare-slide__zoom[class*='right']
+  > .compare-slide__zoom-reset,
+.compare-slide:is([data-cs-orientation='vertical'], [data-cs-mode='toggle'])
+  .compare-slide__zoom[class*='--top']
+  > .compare-slide__zoom-reset {
+  order: -1;
+}
+
+/* Next to the full screen button, if that is in the same corner. */
+.compare-slide[data-cs-orientation='horizontal']:not([data-cs-mode='toggle'])
+  > .compare-slide__ui:is(
+    :has(> .compare-slide__fullscreen--top-right):has(> .compare-slide__zoom--top-right),
+    :has(> .compare-slide__fullscreen--bottom-right):has(> .compare-slide__zoom--bottom-right)
+  )
+  > .compare-slide__zoom {
+  right: 64px;
+}
+
+.compare-slide[data-cs-orientation='horizontal']:not([data-cs-mode='toggle'])
+  > .compare-slide__ui:is(
+    :has(> .compare-slide__fullscreen--top-left):has(> .compare-slide__zoom--top-left),
+    :has(> .compare-slide__fullscreen--bottom-left):has(> .compare-slide__zoom--bottom-left)
+  )
+  > .compare-slide__zoom {
+  left: 64px;
+}
+
+.compare-slide:is([data-cs-orientation='vertical'], [data-cs-mode='toggle'])
+  > .compare-slide__ui:is(
+    :has(> .compare-slide__fullscreen--top-left):has(> .compare-slide__zoom--top-left),
+    :has(> .compare-slide__fullscreen--top-right):has(> .compare-slide__zoom--top-right)
+  )
+  > .compare-slide__zoom {
+  top: 64px;
+}
+
+.compare-slide:is([data-cs-orientation='vertical'], [data-cs-mode='toggle'])
+  > .compare-slide__ui:is(
+    :has(> .compare-slide__fullscreen--bottom-left):has(> .compare-slide__zoom--bottom-left),
+    :has(> .compare-slide__fullscreen--bottom-right):has(> .compare-slide__zoom--bottom-right)
+  )
+  > .compare-slide__zoom {
+  bottom: 64px;
+}
+
+/* Blend has its track along the bottom, or along the right side when vertical. */
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='horizontal']
+  .compare-slide__zoom[class*='--bottom'] {
+  bottom: calc(var(--compare-handle-size, 44px) + 24px);
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical']
+  .compare-slide__zoom[class*='right'] {
+  right: calc(var(--compare-handle-size, 44px) + 24px);
+}
+
+.compare-slide__zoom > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  color: var(--compare-label-color, #fff);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+}
+
+.compare-slide__zoom > button[hidden] {
+  display: none;
+}
+
+.compare-slide__zoom > button:is([aria-disabled='true'], :disabled) {
+  cursor: default;
+}
+
+.compare-slide__zoom > button:is([aria-disabled='true'], :disabled) > svg {
+  opacity: 0.45;
+}
+
+.compare-slide__zoom svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.compare-slide__zoom > button:focus-visible {
+  outline: 3px solid var(--compare-focus-color, #1d4ed8);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* Only for screen readers. */
+.compare-slide__zoom-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-slide[data-cs-zoom-glide] {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .compare-slide__zoom {
+    border: 2px solid ButtonText;
+  }
+}

@@ -27,6 +27,14 @@ export default defineConfig({
         replacement: path('../src/plugins/fullscreen/index.ts'),
       },
       {
+        find: 'compare-slide/plugins/zoom/style.css',
+        replacement: path('../src/plugins/zoom/style.css'),
+      },
+      {
+        find: 'compare-slide/plugins/zoom',
+        replacement: path('../src/plugins/zoom/index.ts'),
+      },
+      {
         find: 'compare-slide/plugins/modes/style.css',
         replacement: path('../src/plugins/modes/style.css'),
       },

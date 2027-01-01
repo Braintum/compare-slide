@@ -20,6 +20,7 @@
           <a href="#options">Options</a>
           <a href="#modes">Modes</a>
           <a href="#full-screen">Full screen</a>
+          <a href="#zoom-and-pan">Zoom and pan</a>
           <a href="#styling">Styling</a>
           <a href="#methods">Methods</a>
           <a href="#events">Events</a>
@@ -343,6 +344,47 @@ add_action( 'wp_enqueue_scripts', function () {
             Where the browser does not support full screen or does not allow it, the slider fills
             the browser window instead. Escape or the button closes both. In an
             <code>iframe</code>, add <code>allow="fullscreen"</code>.
+          </p>
+        </section>
+
+        <section id="zoom-and-pan">
+          <h2>Zoom and pan</h2>
+          <p>
+            <code>zoom(options)</code> lets people look closer. All images zoom together while the
+            divider stays where it is. It is an optional module and works with every mode and in
+            full screen.
+          </p>
+          <div class="examples single"><!-- @example zoom --></div>
+          <p>
+            Zoom with two fingers, a trackpad pinch, <kbd>Ctrl</kbd> and the wheel, the buttons, or
+            <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd> on the keyboard. Then drag the image, or use
+            the arrow keys on one of the buttons. The handle and clicks still move the divider.
+          </p>
+          <dl class="reference">
+            <dt><code>maxScale</code></dt>
+            <dd>How far people can zoom in. The default is <code>4</code>.</dd>
+            <dt><code>wheel</code></dt>
+            <dd>
+              <code>true</code> zooms with the mouse wheel alone. Off by default, because it gets in
+              the way of scrolling the page. In full screen it is always on.
+            </dd>
+            <dt><code>corner</code></dt>
+            <dd>Where the buttons sit, <code>'bottom-right'</code> by default.</dd>
+            <dt><code>inLabel</code>, <code>outLabel</code>, <code>resetLabel</code></dt>
+            <dd>Names of the buttons, as tooltips and for screen readers.</dd>
+            <dt><code>onChange</code></dt>
+            <dd>Called with <code>{ scale, x, y }</code> after every change.</dd>
+          </dl>
+          <p>
+            The object that <code>zoom()</code> returns has the methods <code>getView()</code>,
+            <code>setView({ scale, x, y })</code> and <code>reset()</code>. <code>x</code> and
+            <code>y</code> are the point of the image in the middle of the frame, in percent. Create
+            one for each slider.
+          </p>
+          <p>
+            Zooming does not load a larger file, so use images with enough detail. With
+            <code>srcset</code>, a larger <code>sizes</code> value makes the browser pick a bigger
+            one.
           </p>
         </section>
 
@@ -670,14 +712,19 @@ defineCompareSlideElement(); // or defineCompareSlideElement('my-comparison')
               <code>locate(x, y, width, height, dragging)</code> turns a pointer into a position.
             </dd>
             <dt><code>claimGesture(handler)</code></dt>
-            <dd>Sees pointer presses first. Return <code>true</code> to keep one.</dd>
+            <dd>
+              Sees pointer presses first. Return <code>true</code> to keep one, or
+              <code>'drag'</code> to keep drags beside the handle and leave clicks to the slider.
+            </dd>
+            <dt><code>cancelPress()</code></dt>
+            <dd>Ends the current press or drag of the divider.</dd>
             <dt><code>addCleanup(callback)</code></dt>
             <dd>Runs on destroy.</dd>
           </dl>
           <p>
             Set <code>multiple: true</code> on a plugin to accept more than two images. Ids must be
-            unique, and only one plugin can claim the mode or the gesture. Undo every change you
-            make when the slider is destroyed.
+            unique, and only one plugin can claim the mode. Undo every change you make when the
+            slider is destroyed.
           </p>
         </section>
 

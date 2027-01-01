@@ -79,6 +79,7 @@ export class CompareSlide {
         getState: () => this.state(),
         getOptions: () => this.o,
         setPosition: (position, source) => this.setPosition(position, source),
+        cancelPress: () => this.input.cancel(),
         on: this.on.bind(this),
       },
       (id) => this.view.attribute('mode', id),

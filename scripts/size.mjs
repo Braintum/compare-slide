@@ -12,10 +12,12 @@ const budgets = {
   'dist/plugins/modes/index.js': 2560,
   'dist/plugins/multi-image/index.js': 3072,
   'dist/plugins/fullscreen/index.js': 1536,
+  'dist/plugins/zoom/index.js': 2560,
   'dist/style.css': 2048,
   'dist/plugins/modes/style.css': 2048,
   'dist/plugins/multi-image/style.css': 1024,
   'dist/plugins/fullscreen/style.css': 1024,
+  'dist/plugins/zoom/style.css': 2048,
 };
 
 const measure = async (file) => {

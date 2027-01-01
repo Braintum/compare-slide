@@ -30,6 +30,9 @@ Tests run with Playwright 1.66 (1 January 2027). The minimum versions come from 
 - **Modes before the script runs:** server HTML shows the normal 50/50 split until JavaScript starts the [mode](modes.md).
 - **Multi-image on small screens:** with many images, handles lie partly on top of each other. The one used last is in front.
 - **Full screen** needs browser support for showing any element. Where that is missing or not allowed, the slider fills the browser window instead. Browsers without `popover` (Safari before 17, Chrome before 114, Firefox before 125) cannot lift it out of a container that has a `transform`, so there it only fills that container.
+- **Zoom does not load larger files,** so small images look blurry. See [image sizes](zoom.md#good-to-know).
+- **Zoomed in on touch screens,** a finger on the image moves the image and does not scroll the page. Keep some space around a slider that fills the screen.
+- **Pinching on a Mac trackpad in Safari** uses Safari's own events. This was only tested with simulated ones.
 - **Images must be direct children.** `<figure>`, links and videos are not supported as layers.
 - **Images of different shapes** are fitted into the frame of the first one. Subjects line up only if both photos were framed the same way.
 - **Two copies of the library** on one page do not know about each other's instances.

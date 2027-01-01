@@ -1,6 +1,6 @@
 # Writing plugins
 
-The [modes](modes.md) and [full screen](fullscreen.md) are plugins, and you can write your own. A plugin is an object with an `id` and an `install` function:
+The [modes](modes.md), [full screen](fullscreen.md) and [zoom](zoom.md) are plugins, and you can write your own. A plugin is an object with an `id` and an `install` function:
 
 ```ts
 import CompareSlide, { type ComparePlugin } from 'compare-slide';
@@ -20,18 +20,19 @@ new CompareSlide('#comparison', { plugins: [percentage()] });
 
 ## Context
 
-| Member                          | Use                                                                                                             |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `root`, `viewport`, `layers`    | The container, an overlay of exactly the frame's size, and the images. The overlay ignores pointers             |
-| `getState()`                    | Position, orientation, reverse and disabled                                                                     |
-| `getOptions()`                  | All current options. They can change, so read them again in `onRender`. Do not modify them                      |
-| `setPosition(position, source)` | Move the divider. Pass `'sync'` or `'animation'` as source where it fits, so listeners can avoid feedback loops |
-| `on(event, handler)`            | Subscribe to [events](api.md#events)                                                                            |
-| `onRender(callback)`            | Runs now and after every render                                                                                 |
-| `schedule(callback)`            | Runs in the next frame, unless the comparison is destroyed first                                                |
-| `claimMode(id, locate)`         | Turn off the built-in clipping and draw your own. Sets `data-cs-mode`. See below for `locate`                   |
-| `claimGesture(handler)`         | See pointer presses first. Return `true` to keep one                                                            |
-| `addCleanup(callback)`          | Runs on destroy                                                                                                 |
+| Member                          | Use                                                                                                                              |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `root`, `viewport`, `layers`    | The container, an overlay of exactly the frame's size, and the images. The overlay ignores pointers                              |
+| `getState()`                    | Position, orientation, reverse and disabled                                                                                      |
+| `getOptions()`                  | All current options. They can change, so read them again in `onRender`. Do not modify them                                       |
+| `setPosition(position, source)` | Move the divider. Pass `'sync'` or `'animation'` as source where it fits, so listeners can avoid feedback loops                  |
+| `on(event, handler)`            | Subscribe to [events](api.md#events)                                                                                             |
+| `onRender(callback)`            | Runs now and after every render                                                                                                  |
+| `schedule(callback)`            | Runs in the next frame, unless the comparison is destroyed first                                                                 |
+| `claimMode(id, locate)`         | Turn off the built-in clipping and draw your own. Sets `data-cs-mode`. See below for `locate`                                    |
+| `claimGesture(handler)`         | See pointer presses first. Return `true` to keep one, or `'drag'` to keep drags beside the handle and leave clicks to the slider |
+| `cancelPress()`                 | End the current press or drag of the divider, for example when a second finger arrives                                           |
+| `addCleanup(callback)`          | Runs on destroy                                                                                                                  |
 
 ## Drawing your own mode
 
@@ -48,5 +49,5 @@ claimMode('corner', (x, y, width, height, dragging) => (100 * (x / width + y / h
 - Plugins install in the order given and clean up in reverse. If one fails to install, everything is undone and the constructor throws.
 - Ids must be unique. List ids you depend on in `requires`; they must come earlier.
 - Set `multiple: true` on the plugin to accept more than two images. `layers` then holds all of them.
-- Only one plugin can claim the mode, and one the gesture.
+- Only one plugin can claim the mode. Several can claim gestures: they are asked in order, but the one with the mode last, and the first to return `true` keeps the press.
 - Undo every change you make, either in the function `install` returns or through `addCleanup`.

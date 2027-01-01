@@ -25,6 +25,7 @@ const modules = build({
         'plugins/modes/index': 'src/plugins/modes/index.ts',
         'plugins/multi-image/index': 'src/plugins/multi-image/index.ts',
         'plugins/fullscreen/index': 'src/plugins/fullscreen/index.ts',
+        'plugins/zoom/index': 'src/plugins/zoom/index.ts',
       },
       formats: ['es'],
     },
@@ -73,6 +74,7 @@ await Promise.all([
   ...plugin('modes', 'CompareSlideModes'),
   ...plugin('multi-image', 'CompareSlideMultiImage'),
   ...plugin('fullscreen', 'CompareSlideFullscreen'),
+  ...plugin('zoom', 'CompareSlideZoom'),
   run('npx', ['tsc', '-p', 'tsconfig.build.json']),
   cp('LICENSE', 'dist/LICENSE'),
 ]);

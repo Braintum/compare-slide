@@ -24,6 +24,8 @@ Keys follow what is on screen. This differs from a plain range input in two ways
 
 The [full screen](fullscreen.md) button is a normal button that says what it will do. Escape closes full screen, and focus is never trapped.
 
+[Zoom](zoom.md) has buttons, and the keys <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd> work anywhere in the slider. Arrow keys move the image while a zoom button is focused. Each step is announced as a percentage. Moving the image without a keyboard takes a drag; there is no way to do it with single clicks.
+
 ## What you should do
 
 - Write useful `alt` text for both images.

@@ -1,8 +1,8 @@
-import type { ComparePlugin, Locate, PluginContext } from './types';
+import type { ComparePlugin, GestureHandler, Locate, PluginContext } from './types';
 
 type BaseContext = Pick<
   PluginContext,
-  'root' | 'viewport' | 'layers' | 'getState' | 'getOptions' | 'setPosition' | 'on'
+  'root' | 'viewport' | 'layers' | 'getState' | 'getOptions' | 'setPosition' | 'cancelPress' | 'on'
 >;
 
 /** Installs plugins in order. On failure everything already installed is rolled back. */
@@ -11,7 +11,7 @@ export class PluginHost {
   private renderers = new Set<Parameters<PluginContext['onRender']>[0]>();
   /** Set by the plugin that owns the mode. */
   locate: Locate | undefined;
-  private gestureHandler: ((event: PointerEvent) => boolean) | null = null;
+  private gestures: { owner: string; handler: GestureHandler }[] = [];
 
   constructor(
     private base: BaseContext,
@@ -38,8 +38,16 @@ export class PluginHost {
     }
   }
 
-  gesture(event: PointerEvent): boolean {
-    return this.gestureHandler?.(event) ?? false;
+  /** The plugin that draws the mode is asked last, whatever the order of installation. */
+  gesture(event: PointerEvent): ReturnType<GestureHandler> {
+    const last = (owner: string) => Number(owner === this.modeOwner);
+    let kept: ReturnType<GestureHandler> = false;
+    for (const { handler } of this.gestures.sort((a, b) => last(a.owner) - last(b.owner))) {
+      const answer = handler(event);
+      if (answer === true) return true;
+      kept ||= answer;
+    }
+    return kept;
   }
 
   destroy(): void {
@@ -69,7 +77,9 @@ export class PluginHost {
         cleanups.push(() => cancelAnimationFrame(frame));
       },
       claimMode: (id, locate) => {
-        if (this.modeOwner) this.conflict(owner, 'mode');
+        if (this.modeOwner) {
+          throw new Error(`[compare-slide] Plugin ${owner}: another plugin already owns the mode`);
+        }
         this.modeOwner = owner;
         this.locate = locate;
         this.setMode(id);
@@ -80,15 +90,10 @@ export class PluginHost {
         });
       },
       claimGesture: (handler) => {
-        if (this.gestureHandler) this.conflict(owner, 'gesture');
-        this.gestureHandler = handler;
-        cleanups.push(() => (this.gestureHandler = null));
+        this.gestures.push({ owner, handler });
+        cleanups.push(() => (this.gestures = []));
       },
       addCleanup: (callback) => void cleanups.push(callback),
     };
-  }
-
-  private conflict(owner: string, what: string): never {
-    throw new Error(`[compare-slide] Plugin ${owner}: another plugin already owns the ${what}`);
   }
 }

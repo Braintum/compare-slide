@@ -28,7 +28,7 @@ Set CSS variables on the container or any parent:
 
 [Side by side](modes.md#side-by-side) adds `--compare-gap`, the space between the images (default `4px`).
 
-[Full screen](fullscreen.md) adds `--compare-fullscreen-background`, the color around the image (default `#000`). Its button uses the label colors.
+[Full screen](fullscreen.md) adds `--compare-fullscreen-background`, the color around the image (default `#000`). Its button uses the label colors, and so do the [zoom](zoom.md) buttons.
 
 The library sets these itself, so change them through [options](api.md#options): `--compare-position`, `--compare-aspect-ratio`, `--compare-object-fit`, `--compare-object-position`.
 

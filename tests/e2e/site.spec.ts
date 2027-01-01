@@ -163,3 +163,29 @@ test('full screen is shown in the playground, examples and docs', async ({ page 
     await expect(example).not.toHaveAttribute('data-cs-fullscreen');
   }
 });
+
+test('zoom is shown in the playground, examples and docs', async ({ page }) => {
+  await page.goto('/');
+  const code = page.locator('#snippet');
+  await page.getByLabel('Zoom and pan').check();
+  await expect(code).toContainText('CompareSlideZoom.zoom()');
+  await expect(code).toContainText('plugins/zoom/zoom.global.js');
+  await page.getByLabel('Full screen button').check();
+  await page.getByLabel('Code for').selectOption('npm');
+  await expect(code).toContainText('plugins: [zoom(), fullscreen()],');
+  const demo = page.locator('#demo');
+  await demo.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(demo).toHaveAttribute('data-cs-zoom', 'in');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(code).not.toContainText('zoom');
+  await expect(demo).not.toHaveAttribute('data-cs-zoom');
+
+  for (const path of ['/examples/', '/docs/']) {
+    await page.goto(path);
+    const example = page.locator('#zoom');
+    await example.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(example).toHaveAttribute('data-cs-zoom', 'in');
+    await example.getByRole('button', { name: 'Reset zoom' }).click();
+    await expect(example).toHaveAttribute('data-cs-zoom', 'out');
+  }
+});

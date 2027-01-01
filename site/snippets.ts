@@ -4,8 +4,11 @@ import type * as modes from 'compare-slide/plugins/modes';
 export type Format = 'html' | 'npm' | 'react' | 'vue' | 'element';
 /** Function names in `compare-slide/plugins/modes`. */
 export type Mode = keyof typeof modes;
+/** Plugins with a module of their own, and the end of its name in a script tag. */
+const standalone = { zoom: 'Zoom', fullscreen: 'Fullscreen' };
+const own = (name: Extra): name is keyof typeof standalone => name in standalone;
 /** Function names of plugins that the playground can add. */
-export type Extra = Mode | 'fullscreen';
+export type Extra = Mode | keyof typeof standalone;
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -64,7 +67,7 @@ export function snippet(
     set.map(([key, value]) => `\n${indent}${render(key, value)}`).join('');
 
   /** The module each plugin comes from. */
-  const modules = extras.map((name) => (name === 'fullscreen' ? name : 'modes'));
+  const modules = extras.map((name) => (own(name) ? name : 'modes'));
   const some = extras.length > 0;
   const list = `[${extras.map((name) => `${name}()`).join(', ')}]`;
   const imports = extras
@@ -85,7 +88,7 @@ ${images}
 <script src="compare-slide/compare-slide.global.js"></script>${modules.map((name) => `\n<script src="compare-slide/plugins/${name}/${name}.global.js"></script>`).join('')}
 <script>
   new CompareSlide('#comparison', {
-    plugins: [${extras.map((name) => `CompareSlide${name === 'fullscreen' ? 'Fullscreen' : 'Modes'}.${name}()`).join(', ')}],
+    plugins: [${extras.map((name) => `CompareSlide${own(name) ? standalone[name] : 'Modes'}.${name}()`).join(', ')}],
   });
 </script>`;
       }

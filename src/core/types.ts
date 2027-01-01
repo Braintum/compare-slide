@@ -96,6 +96,12 @@ export type Locate = (
   dragging: boolean,
 ) => number;
 
+/**
+ * Sees a press first. `true` keeps it. `'drag'` leaves clicks to the slider, but a press beside the
+ * handle no longer drags the divider. `false` passes it on.
+ */
+export type GestureHandler = (event: PointerEvent) => boolean | 'drag';
+
 export interface PluginContext {
   readonly root: HTMLElement;
   /** Overlay with exactly the size of the comparison frame. */
@@ -113,8 +119,10 @@ export interface PluginContext {
   schedule(callback: () => void): void;
   /** Take over image clipping, and pointer positions if needed. Only one plugin may do this. */
   claimMode(id: string, locate?: Locate): void;
-  /** Get first refusal of pointer presses. Return true to keep one. Only one plugin may do this. */
-  claimGesture(handler: (event: PointerEvent) => boolean): void;
+  /** Get first refusal of pointer presses. The plugin that owns the mode is asked last. */
+  claimGesture(handler: GestureHandler): void;
+  /** Ends the current press or drag of the divider, for example when a second finger arrives. */
+  cancelPress(): void;
   addCleanup(callback: () => void): void;
 }
 

@@ -35,3 +35,9 @@ Why things are the way they are. Add a new entry when you change one; do not rew
 16. **Multi-image keeps its own positions.** Mapping several dividers to the single `position` would make `change` events and `v-model` mean something different in one mode. The plugin has its own methods and callback instead.
 
 17. **Full screen falls back to filling the window.** Hiding the button where the browser cannot do it would take it away from many phones, where it helps most. The fallback uses `popover`, because a fixed position alone breaks inside transformed or clipped containers. It does not trap focus; leaving it with Tab closes it.
+
+18. **Zoom moves the images, not the clips.** A clip belongs to its image and would move with it. Wrapping the images to clip from outside would break frameworks that own the markup. So the zoom styles calculate, for each mode, where the divider lies inside the zoomed image. A mode added later needs its own rule there.
+
+19. **Several plugins may see a press.** Toggle and multi-image already claimed gestures, so zoom could not work with them. The plugin that draws the mode is asked last, which makes the order in `plugins` irrelevant. `'drag'` exists because a press can still turn out to be a click.
+
+20. **The wheel does not zoom by default.** People scroll past a slider more often than they zoom into it. A pinch and Ctrl with the wheel always work, and so does the wheel in full screen, where nothing can scroll.

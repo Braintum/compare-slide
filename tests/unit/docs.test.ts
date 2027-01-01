@@ -121,6 +121,17 @@ it('documents every mode with its options, methods and CSS variables', () => {
   expect(read('docs/styling.md')).toContain('--compare-gap');
 });
 
+it('documents the zoom module', () => {
+  const source = read('src/plugins/zoom/index.ts');
+  const members = [
+    ...source.matchAll(/export interface Zoom(?:Options|Plugin|View)[^{]*\{([\s\S]*?)\n\}/g),
+  ].flatMap((m) => [...m[1]!.matchAll(/^ {2}(\w+)\??[(:]/gm)].map((n) => n[1]!));
+  expect(members).toHaveLength(13);
+  for (const page of ['docs/zoom.md', 'site/docs/index.html']) {
+    expect(missing(members, read(page)), page).toEqual([]);
+  }
+});
+
 it('documents the full screen module', () => {
   const source = read('src/plugins/fullscreen/index.ts');
   const members = [
