@@ -1,6 +1,6 @@
 {
   "name": "compare-slide",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Smooth, accessible before/after image comparison slider. Zero dependencies. Works with plain HTML, React, Vue and any framework.",
   "license": "MIT",
   "author": "Braintum",

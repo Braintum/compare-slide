@@ -32,10 +32,10 @@ All sliders on the page moving at once for 240 frames:
 
 | Instances | Median frame | 95th percentile | Script time per frame |
 | --------- | ------------ | --------------- | --------------------- |
-| 1         | 16.7 ms      | 16.7 ms         | 0.1 ms                |
+| 1         | 16.7 ms      | 16.7 ms         | 0.2 ms                |
 | 10        | 16.7 ms      | 16.8 ms         | 0.2 ms                |
 | 50        | 16.7 ms      | 16.8 ms         | 0.4 ms                |
 
 That is the normal slider, at a steady 60 frames per second in headless Chromium 161 on an Apple M1, with blank images. Large photos on a phone will cost more; this has not been measured.
 
-Memory stayed flat (6 KiB growth) over 6,000 create and destroy cycles.
+Memory stayed flat (5 KiB growth) over 6,000 create and destroy cycles.
