@@ -121,6 +121,21 @@ it('documents every mode with its options, methods and CSS variables', () => {
   expect(read('docs/styling.md')).toContain('--compare-gap');
 });
 
+it('documents the sync module and the events of modules', () => {
+  const source = read('src/plugins/sync/index.ts');
+  const members = [
+    ...source.matchAll(/export interface Sync(?:Options|Plugin)[^{]*\{([\s\S]*?)\n\}/g),
+  ].flatMap((m) => [...m[1]!.matchAll(/^ {2}(\w+)\??[(:]/gm)].map((n) => `\`${n[1]!}`));
+  expect(members).toHaveLength(4);
+  expect(missing(members, read('docs/sync.md'))).toEqual([]);
+  const page = read('site/docs/index.html');
+  expect(missing(members, page.replace(/<code>/g, '`'))).toEqual([]);
+  const events = ['zoom', 'multi-image'].map(
+    (name) => read(`src/plugins/${name}/index.ts`).match(/compare-slide:[\w-]+/)![0],
+  );
+  for (const text of [page, read('docs/api.md')]) expect(missing(events, text)).toEqual([]);
+});
+
 it('documents the zoom module', () => {
   const source = read('src/plugins/zoom/index.ts');
   const members = [

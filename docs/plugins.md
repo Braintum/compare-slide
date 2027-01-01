@@ -1,6 +1,6 @@
 # Writing plugins
 
-The [modes](modes.md), [full screen](fullscreen.md) and [zoom](zoom.md) are plugins, and you can write your own. A plugin is an object with an `id` and an `install` function:
+The [modes](modes.md), [full screen](fullscreen.md), [zoom](zoom.md) and [linked sliders](sync.md) are plugins, and you can write your own. A plugin is an object with an `id` and an `install` function:
 
 ```ts
 import CompareSlide, { type ComparePlugin } from 'compare-slide';

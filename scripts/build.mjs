@@ -26,6 +26,7 @@ const modules = build({
         'plugins/multi-image/index': 'src/plugins/multi-image/index.ts',
         'plugins/fullscreen/index': 'src/plugins/fullscreen/index.ts',
         'plugins/zoom/index': 'src/plugins/zoom/index.ts',
+        'plugins/sync/index': 'src/plugins/sync/index.ts',
       },
       formats: ['es'],
     },
@@ -75,6 +76,8 @@ await Promise.all([
   ...plugin('multi-image', 'CompareSlideMultiImage'),
   ...plugin('fullscreen', 'CompareSlideFullscreen'),
   ...plugin('zoom', 'CompareSlideZoom'),
+  // Nothing to style.
+  script('src/plugins/sync/index.ts', 'plugins/sync/sync.global.js', 'CompareSlideSync'),
   run('npx', ['tsc', '-p', 'tsconfig.build.json']),
   cp('LICENSE', 'dist/LICENSE'),
 ]);

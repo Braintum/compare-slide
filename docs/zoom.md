@@ -51,7 +51,7 @@ closer.setView({ scale: 3, x: 25, y: 60 });
 | `setView(view)` | Changes one or more of them at once. Values out of range move to the nearest valid one           |
 | `reset()`       | Shows the whole image                                                                            |
 
-The view does not depend on the size of the slider, so you can store it or give it to another one. `setView` calls `onChange` only if something changed.
+The view does not depend on the size of the slider, so you can store it or give it to another one. To keep several sliders together, use [linked sliders](sync.md). `setView` calls `onChange` only if something changed.
 
 Hide the built-in buttons with `.compare-slide__zoom { display: none }` if you make your own. Create one `zoom()` for each comparison.
 

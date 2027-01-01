@@ -425,7 +425,7 @@ new CompareSlide('#custom-handle', {
     id: 'linked',
     category: 'code',
     title: 'Linked sliders',
-    text: 'Move one and the other follows. The source tells you which moves to pass on.',
+    text: 'Move or zoom one and the other follows. Both get the same group.',
     html: `
 <div class="linked-pair">
   <div class="linked" data-slider-label="Season, linked">
@@ -438,7 +438,7 @@ new CompareSlide('#custom-handle', {
     css: `
 .linked-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 8px;
 }
 .linked {
@@ -446,16 +446,13 @@ new CompareSlide('#custom-handle', {
 }`,
     js: `
 import CompareSlide from 'compare-slide';
+import { sync } from 'compare-slide/plugins/sync';
+import { zoom } from 'compare-slide/plugins/zoom';
+import 'compare-slide/plugins/zoom/style.css';
 
-const sliders = [...document.querySelectorAll('.linked')].map((el) => new CompareSlide(el));
-
-for (const slider of sliders) {
-  slider.on('change', ({ position, source }) => {
-    if (source === 'sync') return;
-    for (const other of sliders) {
-      if (other !== slider) other.setPosition(position, 'sync');
-    }
-  });
+const group = sync();
+for (const element of document.querySelectorAll('.linked')) {
+  new CompareSlide(element, { plugins: [zoom(), group] });
 }`,
   },
   {

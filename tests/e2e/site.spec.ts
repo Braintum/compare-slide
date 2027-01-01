@@ -189,3 +189,17 @@ test('zoom is shown in the playground, examples and docs', async ({ page }) => {
     await expect(example).toHaveAttribute('data-cs-zoom', 'out');
   }
 });
+
+test('linked sliders move and zoom together on the home page, in examples and docs', async ({
+  page,
+}) => {
+  for (const path of ['/', '/examples/', '/docs/']) {
+    await page.goto(path);
+    const first = page.locator('.linked').first();
+    const second = page.locator('.linked').last();
+    await first.getByRole('slider').press('Home');
+    await expect(second.getByRole('slider')).toHaveValue('0');
+    await second.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(first).toHaveAttribute('data-cs-zoom', 'in');
+  }
+});

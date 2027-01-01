@@ -21,6 +21,7 @@
           <a href="#modes">Modes</a>
           <a href="#full-screen">Full screen</a>
           <a href="#zoom-and-pan">Zoom and pan</a>
+          <a href="#linked-sliders">Linked sliders</a>
           <a href="#styling">Styling</a>
           <a href="#methods">Methods</a>
           <a href="#events">Events</a>
@@ -388,6 +389,35 @@ add_action( 'wp_enqueue_scripts', function () {
           </p>
         </section>
 
+        <section id="linked-sliders">
+          <h2>Linked sliders</h2>
+          <p>
+            <code>sync(options)</code> moves several sliders together. Give the same
+            <code>sync()</code> to each of them. It is an optional module without a stylesheet.
+          </p>
+          <div class="examples single"><!-- @example linked --></div>
+          <dl class="reference">
+            <dt><code>position</code></dt>
+            <dd>Links the dividers. On by default.</dd>
+            <dt><code>zoom</code></dt>
+            <dd>
+              Links zoom and pan, for sliders that have their own <code>zoom()</code>. On by
+              default.
+            </dd>
+          </dl>
+          <p>
+            The object that <code>sync()</code> returns has the methods <code>disable()</code>,
+            which lets every slider move on its own, and <code>enable()</code>. A slider that is
+            created later takes over the position and zoom of the others, and a destroyed one
+            leaves. Sliders that follow send <code>change</code> with the source <code>sync</code>.
+          </p>
+          <p>
+            Different modes can be linked. Multi-image sliders are linked only to each other, and
+            only with the same number of images. In React and Vue, create the group outside the
+            component.
+          </p>
+        </section>
+
         <section id="styling">
           <h2>Styling</h2>
           <p>
@@ -602,6 +632,10 @@ add_action( 'wp_enqueue_scripts', function () {
             <dt><code>destroy</code></dt>
             <dd>The instance was destroyed.</dd>
           </dl>
+          <p>
+            Zoom and multi-image also send the DOM events <code>compare-slide:zoom</code> and
+            <code>compare-slide:multi-image</code>.
+          </p>
           <!--code js
 const stop = comparison.on('change', ({ position }) => console.log(position));
 stop(); // unsubscribe

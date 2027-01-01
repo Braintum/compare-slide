@@ -86,6 +86,10 @@
       "types": "./dist/style.css.d.ts",
       "default": "./dist/plugins/zoom/style.css"
     },
+    "./plugins/sync": {
+      "types": "./dist/plugins/sync/index.d.ts",
+      "default": "./dist/plugins/sync/index.js"
+    },
     "./style.css": {
       "types": "./dist/style.css.d.ts",
       "default": "./dist/style.css"

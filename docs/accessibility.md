@@ -26,6 +26,8 @@ The [full screen](fullscreen.md) button is a normal button that says what it wil
 
 [Zoom](zoom.md) has buttons, and the keys <kbd>+</kbd>, <kbd>-</kbd> and <kbd>0</kbd> work anywhere in the slider. Arrow keys move the image while a zoom button is focused. Each step is announced as a percentage. Moving the image without a keyboard takes a drag; there is no way to do it with single clicks.
 
+[Linked sliders](sync.md) update the value of each slider, but screen readers only announce the one in use. Mention in the text nearby that they move together.
+
 ## What you should do
 
 - Write useful `alt` text for both images.

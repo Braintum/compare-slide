@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
 
+## Unreleased
+
+- New optional module `compare-slide/plugins/sync`: links sliders, so that they move and zoom together
+- Zoom and multi-image also report changes as DOM events: `compare-slide:zoom` and `compare-slide:multi-image`
+
 ## 1.3.0 (2027-01-01)
 
 - New optional module `compare-slide/plugins/zoom`: zoom and pan all images together while the divider stays in place. Works with every mode and in full screen

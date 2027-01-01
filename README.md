@@ -10,6 +10,7 @@ A before/after image slider for any website. Drag, tap, click or use the keyboar
 - **Six more modes:** diagonal, circle, blend, toggle, side by side, and three or more images. [Optional modules](docs/modes.md), loaded only if you import them
 - **Full screen:** an [optional button](docs/fullscreen.md) that works in every browser
 - **Zoom and pan:** look closer at both images at once, by pinch, wheel, buttons or keys. [Optional too](docs/zoom.md)
+- **Linked sliders:** move or zoom one and the others follow, with one more [optional module](docs/sync.md)
 - **Small:** about 4.9 KiB of JavaScript and 1.5 KiB of CSS (gzip), with no dependencies
 - **Safe:** no HTML injection, no network requests, no tracking
 - **Typed:** written in strict TypeScript
@@ -97,6 +98,7 @@ Copy `style.css` and `compare-slide.global.js` from the package's `dist` folder 
 - [Modes: diagonal, circle, blend, toggle, side by side, multi-image](docs/modes.md)
 - [Full screen](docs/fullscreen.md)
 - [Zoom and pan](docs/zoom.md)
+- [Linked sliders](docs/sync.md)
 - [Styling](docs/styling.md)
 - [Accessibility](docs/accessibility.md)
 - [Browser and device support, known limitations](docs/browser-support.md)

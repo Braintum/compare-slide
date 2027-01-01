@@ -22,6 +22,7 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      { find: 'compare-slide/plugins/sync', replacement: src('plugins/sync/index.ts') },
       {
         find: 'compare-slide/plugins/fullscreen/style.css',
         replacement: src('plugins/fullscreen/style.css'),

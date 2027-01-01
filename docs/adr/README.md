@@ -41,3 +41,5 @@ Why things are the way they are. Add a new entry when you change one; do not rew
 19. **Several plugins may see a press.** Toggle and multi-image already claimed gestures, so zoom could not work with them. The plugin that draws the mode is asked last, which makes the order in `plugins` irrelevant. `'drag'` exists because a press can still turn out to be a click.
 
 20. **The wheel does not zoom by default.** People scroll past a slider more often than they zoom into it. A pinch and Ctrl with the wheel always work, and so does the wheel in full screen, where nothing can scroll.
+
+21. **Linked sliders share one plugin object.** A function that links finished sliders would also have to be told about their zoom, and about every slider that is added or destroyed later. As a plugin, each slider joins and leaves by itself. Zoom and multi-image report changes as DOM events, because their `onChange` belongs to the page.

@@ -73,6 +73,7 @@ export function zoom(options: ZoomOptions = {}): ZoomPlugin {
 
   let view = whole;
   let draw: ((glide: boolean) => void) | null = null;
+  let element: HTMLElement;
 
   /** The images always cover the frame, so nothing empty comes into view. */
   const set = (next: ZoomView, glide = false): boolean => {
@@ -84,6 +85,8 @@ export function zoom(options: ZoomOptions = {}): ZoomPlugin {
     view = { scale, x, y };
     draw(glide);
     onChange?.({ ...view });
+    const detail: ZoomView = { ...view };
+    element.dispatchEvent(new CustomEvent('compare-slide:zoom', { detail, bubbles: true }));
     return true;
   };
   const step = (factor: number) => set({ ...view, scale: view.scale * factor }, true);
@@ -101,6 +104,7 @@ export function zoom(options: ZoomOptions = {}): ZoomPlugin {
   const install = (context: PluginContext): (() => void) => {
     const { root, viewport, layers, getOptions, claimGesture, cancelPress } = context;
     if (draw) fail('Use a new zoom() for each comparison');
+    element = root;
     const controller = new AbortController();
     const { signal } = controller;
 

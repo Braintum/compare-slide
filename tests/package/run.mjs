@@ -62,6 +62,7 @@ import * as modes from 'compare-slide/plugins/modes';
 import { multiImage } from 'compare-slide/plugins/multi-image';
 import { fullscreen } from 'compare-slide/plugins/fullscreen';
 import { zoom } from 'compare-slide/plugins/zoom';
+import { sync } from 'compare-slide/plugins/sync';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createSSRApp, h } from 'vue';
@@ -69,7 +70,7 @@ import { renderToString as renderVue } from 'vue/server-renderer';
 assert.equal(typeof window, 'undefined');
 assert.equal(CompareSlide, Named);
 assert.equal(defaults.position, 50);
-for (const plugin of [...Object.values(modes), multiImage, fullscreen, zoom]) assert(plugin().id);
+for (const plugin of [...Object.values(modes), multiImage, fullscreen, zoom, sync]) assert(plugin().id);
 defineCompareSlideElement();
 const props = { before: { src: 'a.jpg', alt: 'A' }, after: { src: 'b.jpg', alt: 'B' }, position: 30, reverse: true };
 for (const html of [
@@ -98,6 +99,8 @@ const full: FullscreenOptions = { corner: 'top-left' };
 export const screen = fullscreen(full);
 import { zoom, type ZoomView } from 'compare-slide/plugins/zoom';
 import 'compare-slide/plugins/zoom/style.css';
+import { sync, type SyncPlugin } from 'compare-slide/plugins/sync';
+export const linked: SyncPlugin = sync({ zoom: false });
 export const closer = zoom({ maxScale: 5, onChange: (view: ZoomView) => view.scale });
 const lean: DiagonalOptions = { angle: 10 };
 export const more = [diagonal(lean), multiImage({ onChange: (d: MultiImageChange) => d.positions })];
@@ -143,9 +146,9 @@ export const vue = VueSlide;
     `<!doctype html><link rel="stylesheet" href="cdn/style.css">
 <div data-compare-slide data-position="20">${images}</div><compare-slide position="40">${images}</compare-slide><div id="circle">${images}</div>
 <script src="cdn/compare-slide.global.js"></script><script src="cdn/compare-slide-element.global.js"></script>
-<script src="cdn/plugins/modes/modes.global.js"></script><script src="cdn/plugins/multi-image/multi-image.global.js"></script><script src="cdn/plugins/fullscreen/fullscreen.global.js"></script><script src="cdn/plugins/zoom/zoom.global.js"></script>
+<script src="cdn/plugins/modes/modes.global.js"></script><script src="cdn/plugins/multi-image/multi-image.global.js"></script><script src="cdn/plugins/fullscreen/fullscreen.global.js"></script><script src="cdn/plugins/zoom/zoom.global.js"></script><script src="cdn/plugins/sync/sync.global.js"></script>
 <script>CompareSlide.initAll();
-new CompareSlide('#circle', { position: 60, plugins: [CompareSlideModes.circle(), CompareSlideFullscreen.fullscreen(), CompareSlideZoom.zoom()] });
+new CompareSlide('#circle', { position: 60, plugins: [CompareSlideModes.circle(), CompareSlideFullscreen.fullscreen(), CompareSlideZoom.zoom(), CompareSlideSync.sync()] });
 CompareSlideMultiImage.multiImage();</script>`,
   );
 

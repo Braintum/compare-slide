@@ -50,6 +50,7 @@ export function multiImage(options: MultiImageOptions = {}): MultiImagePlugin {
   let initial: number[] = [];
   let gap = minSize;
   let draw: ((glide: boolean) => void) | null = null;
+  let element: HTMLElement;
 
   const check = (values: readonly number[], count: number): number[] => {
     if (values.length !== count || !values.every(Number.isFinite)) {
@@ -67,7 +68,9 @@ export function multiImage(options: MultiImageOptions = {}): MultiImagePlugin {
     const previousPositions = positions;
     positions = next;
     draw(glide);
-    onChange?.({ positions: [...next], previousPositions, index, source });
+    const detail: MultiImageChange = { positions: [...next], previousPositions, index, source };
+    onChange?.(detail);
+    element.dispatchEvent(new CustomEvent('compare-slide:multi-image', { detail, bubbles: true }));
   };
   /** Moves one divider as far as its neighbors allow. */
   const move = (index: number, to: number, source: 'pointer' | 'keyboard', glide = false) => {
@@ -83,6 +86,7 @@ export function multiImage(options: MultiImageOptions = {}): MultiImagePlugin {
   const install = (context: PluginContext): (() => void) => {
     const { root, viewport, layers, getState, getOptions } = context;
     if (draw) fail('Use a new multiImage() for each comparison');
+    element = root;
     const count = layers.length - 1;
     gap = Math.min(minSize, 100 / layers.length);
     initial = check(

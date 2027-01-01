@@ -22,22 +22,22 @@ First time: `npm install && npx playwright install chromium firefox webkit`.
 
 ## Where things are
 
-| Path                       | Contents                                                       |
-| -------------------------- | -------------------------------------------------------------- |
-| `src/core/CompareSlide.ts` | Public class: state, events, lifecycle                         |
-| `src/core/geometry.ts`     | Pure maths                                                     |
-| `src/core/options.ts`      | Defaults, validation, HTML attributes                          |
-| `src/core/view.ts`         | All DOM changes, and undoing them                              |
-| `src/core/input.ts`        | Pointer and keyboard                                           |
-| `src/core/plugins.ts`      | Plugin runtime                                                 |
-| `src/core/wrapper.ts`      | Shared by the React and Vue wrappers                           |
-| `src/plugins/<name>/`      | Optional modules: `modes`, `multi-image`, `fullscreen`, `zoom` |
-| `src/styles/core.css`      | Layout, clipping and theme                                     |
-| `src/{react,vue,element}/` | Wrappers                                                       |
-| `tests/unit`, `tests/e2e`  | jsdom tests; real browser tests using `tests/fixtures`         |
-| `tests/package`            | Installs the packed tarball in an empty project                |
-| `site/`                    | Website: home, `docs/`, `examples/`                            |
-| `site/content/`            | Its examples, option reference and picture list                |
+| Path                       | Contents                                                               |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `src/core/CompareSlide.ts` | Public class: state, events, lifecycle                                 |
+| `src/core/geometry.ts`     | Pure maths                                                             |
+| `src/core/options.ts`      | Defaults, validation, HTML attributes                                  |
+| `src/core/view.ts`         | All DOM changes, and undoing them                                      |
+| `src/core/input.ts`        | Pointer and keyboard                                                   |
+| `src/core/plugins.ts`      | Plugin runtime                                                         |
+| `src/core/wrapper.ts`      | Shared by the React and Vue wrappers                                   |
+| `src/plugins/<name>/`      | Optional modules: `modes`, `multi-image`, `fullscreen`, `zoom`, `sync` |
+| `src/styles/core.css`      | Layout, clipping and theme                                             |
+| `src/{react,vue,element}/` | Wrappers                                                               |
+| `tests/unit`, `tests/e2e`  | jsdom tests; real browser tests using `tests/fixtures`                 |
+| `tests/package`            | Installs the packed tarball in an empty project                        |
+| `site/`                    | Website: home, `docs/`, `examples/`                                    |
+| `site/content/`            | Its examples, option reference and picture list                        |
 
 ## Rules
 
