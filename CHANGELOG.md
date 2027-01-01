@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
 
-## Unreleased
+## 1.1.0 (2027-01-01)
 
 - New optional module `compare-slide/plugins/modes`: diagonal, circle, blend, toggle and side by side
 - New optional module `compare-slide/plugins/multi-image`: three or more images with a divider between each pair

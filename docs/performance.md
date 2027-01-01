@@ -1,6 +1,6 @@
 # Size and performance
 
-Measured on 1 January 2027. Repeat with `npm run build`, then `npm run size` and `npm run bench`.
+Measured on 1 January 2027 with version 1.1.0. Repeat with `npm run build`, then `npm run size` and `npm run bench`.
 
 ## Size
 
