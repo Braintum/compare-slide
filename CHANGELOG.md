@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
 
-## Unreleased
+## 1.2.0 (2027-01-01)
 
 - New optional module `compare-slide/plugins/fullscreen`: a button that shows the comparison on the whole screen. Works with every mode
 - Removed `spread` from `compare-slide/plugins/multi-image`. It was an undocumented helper, exported by mistake

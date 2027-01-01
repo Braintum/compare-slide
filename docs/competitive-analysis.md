@@ -7,8 +7,8 @@ Checked on 1 January 2027. JavaScript size uses the same method for all: import 
 | `image-compare-viewer`  | 1.6.2   | MIT     | 3,376           |
 | `react-compare-slider`  | 4.0.0   | MIT     | 3,419           |
 | `img-comparison-slider` | 8.0.7   | MIT     | 3,688           |
-| `compare-slide`         | 1.1.0   | MIT     | 5,063           |
-| `compare-slide/react`   | 1.1.0   | MIT     | 5,700           |
+| `compare-slide`         | 1.2.0   | MIT     | 5,063           |
+| `compare-slide/react`   | 1.2.0   | MIT     | 5,700           |
 | `beerslider`            | 1.0.3   | MIT     | 9,021           |
 
 So compare-slide is **not** the smallest, and we should not say it is.
