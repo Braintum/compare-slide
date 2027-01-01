@@ -99,3 +99,24 @@ it('covers the whole API on the documentation site', () => {
     ),
   ).toEqual([]);
 });
+
+it('documents every mode with its options, methods and CSS variables', () => {
+  const sources = ['modes', 'multi-image'].map((name) => read(`src/plugins/${name}/index.ts`));
+  const modes = [...sources[0]!.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]!);
+  expect(modes).toHaveLength(5);
+  const members = sources.flatMap((source) =>
+    [...source.matchAll(/interface \w+(?:Options|Plugin)[^{]*\{([\s\S]*?)\n\}/g)].flatMap((m) =>
+      [...m[1]!.matchAll(/^ {2}(\w+)\??[(:]/gm)].map((n) => n[1]!),
+    ),
+  );
+  expect(members).toContain('setPositions');
+  const variables = ['modes', 'multi-image'].flatMap(
+    (name) => read(`src/plugins/${name}/style.css`).match(/--compare-gap/g) ?? [],
+  );
+  expect(variables.length).toBeGreaterThan(0);
+  const names = [...modes, 'multiImage', ...members, '--compare-gap'];
+  for (const page of ['docs/modes.md', 'site/docs/index.html']) {
+    expect(missing(names, read(page)), page).toEqual([]);
+  }
+  expect(read('docs/styling.md')).toContain('--compare-gap');
+});

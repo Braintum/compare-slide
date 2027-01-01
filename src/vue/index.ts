@@ -1,5 +1,6 @@
 import {
   defineComponent,
+  Fragment,
   h,
   markRaw,
   onBeforeUnmount,
@@ -26,6 +27,16 @@ import { pickOptions, staticAttributes, staticStyle } from '../core/wrapper';
 export interface CompareSlideExposed {
   instance: Core | null;
 }
+
+/** The images in a slot, including those from `v-for`. Skips comments and text. */
+const images = (nodes: VNode[]): VNode[] =>
+  nodes.flatMap((node) =>
+    node.type === Fragment
+      ? images(node.children as VNode[])
+      : typeof node.type === 'symbol'
+        ? []
+        : node,
+  );
 
 /** `default: undefined` stops Vue from turning a missing boolean into `false`. */
 const flag = { type: Boolean, default: undefined };
@@ -111,7 +122,7 @@ export const CompareSlide = defineComponent({
 
     return () => {
       const layers: VNode[] =
-        slots.default?.().filter((node) => typeof node.type !== 'symbol') ??
+        (slots.default && images(slots.default())) ??
         [props.before, props.after].map((image) => h('img', { alt: '', ...image }));
       return h(
         'div',

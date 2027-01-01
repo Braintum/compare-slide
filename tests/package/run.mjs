@@ -58,6 +58,8 @@ import CompareSlide, { CompareSlide as Named, defaults } from 'compare-slide';
 import { defineCompareSlideElement } from 'compare-slide/element';
 import { CompareSlide as ReactSlide } from 'compare-slide/react';
 import { CompareSlide as VueSlide } from 'compare-slide/vue';
+import * as modes from 'compare-slide/plugins/modes';
+import { multiImage } from 'compare-slide/plugins/multi-image';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createSSRApp, h } from 'vue';
@@ -65,6 +67,7 @@ import { renderToString as renderVue } from 'vue/server-renderer';
 assert.equal(typeof window, 'undefined');
 assert.equal(CompareSlide, Named);
 assert.equal(defaults.position, 50);
+for (const plugin of [...Object.values(modes), multiImage]) assert(plugin().id);
 defineCompareSlideElement();
 const props = { before: { src: 'a.jpg', alt: 'A' }, after: { src: 'b.jpg', alt: 'B' }, position: 30, reverse: true };
 for (const html of [
@@ -82,7 +85,13 @@ for (const html of [
 import { defineCompareSlideElement, type CompareSlideElement } from 'compare-slide/element';
 import { CompareSlide as ReactSlide } from 'compare-slide/react';
 import { CompareSlide as VueSlide } from 'compare-slide/vue';
+import { diagonal, type DiagonalOptions } from 'compare-slide/plugins/modes';
+import { multiImage, type MultiImageChange } from 'compare-slide/plugins/multi-image';
 import 'compare-slide/style.css';
+import 'compare-slide/plugins/modes/style.css';
+import 'compare-slide/plugins/multi-image/style.css';
+const lean: DiagonalOptions = { angle: 10 };
+export const more = [diagonal(lean), multiImage({ onChange: (d: MultiImageChange) => d.positions })];
 const plugin: ComparePlugin = { id: 'x', install: ({ onRender }) => onRender((s) => s.position.toFixed()) };
 const c = new CompareSlide('#x', { orientation: 'vertical', plugins: [plugin] });
 c.on('change', (d: ChangeDetail) => d.position);
@@ -123,9 +132,12 @@ export const vue = VueSlide;
   await writeFile(
     join(dir, 'cdn.html'),
     `<!doctype html><link rel="stylesheet" href="cdn/style.css">
-<div data-compare-slide data-position="20">${images}</div><compare-slide position="40">${images}</compare-slide>
+<div data-compare-slide data-position="20">${images}</div><compare-slide position="40">${images}</compare-slide><div id="circle">${images}</div>
 <script src="cdn/compare-slide.global.js"></script><script src="cdn/compare-slide-element.global.js"></script>
-<script>CompareSlide.initAll()</script>`,
+<script src="cdn/plugins/modes/modes.global.js"></script><script src="cdn/plugins/multi-image/multi-image.global.js"></script>
+<script>CompareSlide.initAll();
+new CompareSlide('#circle', { position: 60, plugins: [CompareSlideModes.circle()] });
+CompareSlideMultiImage.multiImage();</script>`,
   );
 
   await Promise.all([
@@ -158,7 +170,9 @@ export const vue = VueSlide;
         },
       });
       assert(
-        !/customElements|useState|defineComponent/.test(result.output[0].code),
+        !/customElements|useState|defineComponent|multi-image|side-by-side/.test(
+          result.output[0].code,
+        ),
         'Not tree-shaken',
       );
     }),
@@ -170,7 +184,7 @@ export const vue = VueSlide;
         const values = await page
           .getByRole('slider')
           .evaluateAll((inputs) => inputs.map((input) => input.value));
-        assert(values.join() === '20,40', `Got ${values}`);
+        assert(values.join() === '20,40,60', `Got ${values}`);
       } finally {
         await browser.close();
       }

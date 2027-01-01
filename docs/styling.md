@@ -26,6 +26,8 @@ Set CSS variables on the container or any parent:
 | `--compare-label-radius`      | `999px`                     | Label corners                        |
 | `--compare-label-font`        | `500 13px/1.3 system-ui, …` | Label font                           |
 
+[Side by side](modes.md#side-by-side) adds `--compare-gap`, the space between the images (default `4px`).
+
 The library sets these itself, so change them through [options](api.md#options): `--compare-position`, `--compare-aspect-ratio`, `--compare-object-fit`, `--compare-object-position`.
 
 ## Custom handle

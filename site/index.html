@@ -194,6 +194,34 @@ defineCompareSlideElement();
 
           <div class="feature">
             <div>
+              <h3>More than a straight line</h3>
+              <p>
+                Lean the divider, open a circle, fade, switch, or show both images whole. There is
+                also a mode for
+                <a href="/docs/#modes">three images or more</a>. You only load the modes you import.
+              </p>
+              <div class="choices" id="modes" role="group" aria-label="Mode">
+                <button type="button" aria-pressed="true" data-mode="circle">Circle</button>
+                <button type="button" aria-pressed="false" data-mode="diagonal">Diagonal</button>
+                <button type="button" aria-pressed="false" data-mode="blend">Blend</button>
+                <button type="button" aria-pressed="false" data-mode="toggle">Toggle</button>
+                <button type="button" aria-pressed="false" data-mode="sideBySide">
+                  Side by side
+                </button>
+              </div>
+            </div>
+            <div
+              id="mode-demo"
+              data-label-before="Plan"
+              data-label-after="Built"
+              data-slider-label="House, modes"
+            >
+              {{house}}
+            </div>
+          </div>
+
+          <div class="feature">
+            <div>
               <h3>Slides on hover, if you like</h3>
               <p>
                 Add <code>data-hover</code> and the divider follows the mouse without a click. On
@@ -231,7 +259,7 @@ defineCompareSlideElement();
           <dl class="facts">
             <div>
               <dt>Small</dt>
-              <dd>4.8 KiB of JavaScript and 1.5 KiB of CSS, gzipped.</dd>
+              <dd>4.9 KiB of JavaScript and 1.5 KiB of CSS, gzipped.</dd>
             </div>
             <div>
               <dt>No dependencies</dt>
@@ -303,6 +331,17 @@ defineCompareSlideElement();
           <form id="controls">
             <fieldset>
               <legend>Behavior</legend>
+              <label
+                >Mode
+                <select name="mode">
+                  <option value="">slider</option>
+                  <option value="diagonal">diagonal</option>
+                  <option value="circle">circle</option>
+                  <option value="blend">blend</option>
+                  <option value="toggle">toggle</option>
+                  <option value="sideBySide">side by side</option>
+                </select>
+              </label>
               <label
                 >Orientation
                 <select name="orientation">

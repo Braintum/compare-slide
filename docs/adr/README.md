@@ -27,3 +27,9 @@ Why things are the way they are. Add a new entry when you change one; do not rew
 12. **A running drag blocks page scrolling.** `touch-action` alone is not enough: on some phones a curved swipe turned into a scroll and cancelled the drag. The handle therefore allows no scrolling, and a `touchmove` listener stops it while a drag runs. The cost is a listener that is not passive, only on the slider itself.
 
 13. **`hover` is off by default.** A divider that moves whenever the mouse crosses it surprises people who only want to scroll past. It sends no drag events and never takes focus. While it is on, a mouse press drags from anywhere, because the divider is already under the pointer.
+
+14. **Modes are plugins in two modules.** The five two-image modes are a few lines each and share a module; tree shaking removes the unused ones. Multi-image has its own input handling and is larger, so it is separate. They import the pure maths from the core, never its classes.
+
+15. **A mode may translate pointer positions.** `claimMode` takes an optional `locate` function, so slanted and round dividers reuse the core's dragging, touch and keyboard code. It is told whether a drag is running, because a click should land exactly under the pointer while a drag must reach both ends without leaving the frame.
+
+16. **Multi-image keeps its own positions.** Mapping several dividers to the single `position` would make `change` events and `v-model` mean something different in one mode. The plugin has its own methods and callback instead.

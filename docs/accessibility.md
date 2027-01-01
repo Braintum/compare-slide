@@ -13,6 +13,15 @@ The slider is a real `<input type="range">` inside the handle, so browsers and s
 
 Keys follow what is on screen. This differs from a plain range input in two ways: Down increases a vertical slider, because its position counts from the top, and Right always moves right, even in right-to-left pages.
 
+## Modes
+
+| Mode                    | Control                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Diagonal, circle, blend | The same slider and keys                                                                                     |
+| Toggle                  | Two buttons in a group. The pressed one is announced, and the hidden image is hidden from screen readers too |
+| Side by side            | None. Both images are read by their alt text                                                                 |
+| Multi-image             | One slider per divider, named after its neighbors. Home and End go as far as the neighbors allow             |
+
 ## What you should do
 
 - Write useful `alt` text for both images.

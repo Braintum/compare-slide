@@ -7,7 +7,8 @@ A before/after image slider for any website. Drag, tap, click or use the keyboar
 - **Any stack:** plain HTML, React, Vue, or a custom element for Svelte, Angular, Solid and others
 - **Any input:** mouse, touch, pen, keyboard and screen readers. Optionally slides on hover
 - **Four directions:** horizontal or vertical, normal or reversed
-- **Small:** about 4.8 KiB of JavaScript and 1.5 KiB of CSS (gzip), with no dependencies
+- **Six more modes:** diagonal, circle, blend, toggle, side by side, and three or more images. [Optional modules](docs/modes.md), loaded only if you import them
+- **Small:** about 4.9 KiB of JavaScript and 1.5 KiB of CSS (gzip), with no dependencies
 - **Safe:** no HTML injection, no network requests, no tracking
 - **Typed:** written in strict TypeScript
 
@@ -91,6 +92,7 @@ Copy `style.css` and `compare-slide.global.js` from the package's `dist` folder 
 
 - [Frameworks and WordPress](docs/frameworks.md)
 - [API: options, methods, events](docs/api.md)
+- [Modes: diagonal, circle, blend, toggle, side by side, multi-image](docs/modes.md)
 - [Styling](docs/styling.md)
 - [Accessibility](docs/accessibility.md)
 - [Browser and device support, known limitations](docs/browser-support.md)

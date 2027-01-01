@@ -9,7 +9,11 @@ const budgets = {
   'dist/element/index.js': 6144,
   'dist/react/index.js': 6144,
   'dist/vue/index.js': 6144,
+  'dist/plugins/modes/index.js': 2560,
+  'dist/plugins/multi-image/index.js': 3072,
   'dist/style.css': 2048,
+  'dist/plugins/modes/style.css': 2048,
+  'dist/plugins/multi-image/style.css': 1024,
 };
 
 const measure = async (file) => {

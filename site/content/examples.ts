@@ -1,4 +1,4 @@
-export type Category = 'uses' | 'basics' | 'look' | 'code';
+export type Category = 'uses' | 'basics' | 'modes' | 'look' | 'code';
 
 export interface Example {
   id: string;
@@ -14,6 +14,10 @@ export interface Example {
 export const categories: Record<Category, { title: string; text: string }> = {
   uses: { title: 'Real uses', text: 'What people compare, with the settings that suit each case.' },
   basics: { title: 'Basics', text: 'One attribute each. No JavaScript to write.' },
+  modes: {
+    title: 'Other modes',
+    text: 'More ways to compare, from optional modules that you load only when you use them.',
+  },
   look: { title: 'Your own look', text: 'Colors, shapes and labels, set with a few lines of CSS.' },
   code: {
     title: 'With JavaScript',
@@ -166,6 +170,132 @@ export const examples: Example[] = [
 >
 {{valley}}
 </div>`,
+  },
+  {
+    id: 'diagonal',
+    category: 'modes',
+    title: 'Diagonal',
+    text: 'A divider that leans. Set the angle to match your design.',
+    html: `
+<div id="diagonal">
+{{valley}}
+</div>`,
+    js: `
+import CompareSlide from 'compare-slide';
+import { diagonal } from 'compare-slide/plugins/modes';
+import 'compare-slide/plugins/modes/style.css';
+
+new CompareSlide('#diagonal', {
+  plugins: [diagonal({ angle: 20 })],
+  sliderLabel: 'Valley, diagonal',
+});`,
+  },
+  {
+    id: 'circle',
+    category: 'modes',
+    title: 'Circle',
+    text: 'Open a window into the other image. Drag the handle on its edge.',
+    html: `
+<div id="circle">
+{{room}}
+</div>`,
+    js: `
+import CompareSlide from 'compare-slide';
+import { circle } from 'compare-slide/plugins/modes';
+import 'compare-slide/plugins/modes/style.css';
+
+new CompareSlide('#circle', {
+  plugins: [circle({ x: 50, y: 55 })],
+  reverse: true,
+  position: 45,
+  sliderLabel: 'Room, circle',
+});`,
+  },
+  {
+    id: 'blend',
+    category: 'modes',
+    title: 'Blend',
+    text: 'Fade between two images. Good for small changes in light or color.',
+    html: `
+<div id="blend">
+{{season}}
+</div>`,
+    js: `
+import CompareSlide from 'compare-slide';
+import { blend } from 'compare-slide/plugins/modes';
+import 'compare-slide/plugins/modes/style.css';
+
+new CompareSlide('#blend', {
+  plugins: [blend()],
+  labels: { enabled: true, before: 'Summer', after: 'Winter' },
+  sliderLabel: 'Seasons, blend',
+});`,
+  },
+  {
+    id: 'toggle',
+    category: 'modes',
+    title: 'Toggle',
+    text: 'One image at a time. Use the buttons or click the image.',
+    html: `
+<div id="toggle">
+{{app}}
+</div>`,
+    js: `
+import CompareSlide from 'compare-slide';
+import { toggle } from 'compare-slide/plugins/modes';
+import 'compare-slide/plugins/modes/style.css';
+
+new CompareSlide('#toggle', {
+  plugins: [toggle()],
+  labels: { before: 'Light', after: 'Dark' },
+  sliderLabel: 'Dashboard, light or dark',
+});`,
+  },
+  {
+    id: 'side-by-side',
+    category: 'modes',
+    title: 'Side by side',
+    text: 'Both images whole, when nothing should be hidden.',
+    html: `
+<div id="side-by-side">
+{{house}}
+</div>`,
+    js: `
+import CompareSlide from 'compare-slide';
+import { sideBySide } from 'compare-slide/plugins/modes';
+import 'compare-slide/plugins/modes/style.css';
+
+new CompareSlide('#side-by-side', {
+  plugins: [sideBySide()],
+  labels: { enabled: true, before: 'Plan', after: 'Built' },
+  sliderLabel: 'House, side by side',
+});`,
+  },
+  {
+    id: 'multi-image',
+    category: 'modes',
+    title: 'Three images or more',
+    text: 'A divider between each pair. They stop at each other, and each has its own slider control.',
+    html: `
+<div id="multi-image">
+  {{valley.before}}
+  {{valley.before class="gray"}}
+  {{valley.after}}
+</div>`,
+    css: `
+#multi-image .gray {
+  filter: grayscale(1);
+}`,
+    js: `
+import CompareSlide from 'compare-slide';
+import { multiImage } from 'compare-slide/plugins/multi-image';
+import 'compare-slide/plugins/multi-image/style.css';
+
+new CompareSlide('#multi-image', {
+  plugins: [multiImage({ names: ['Day', 'Black and white', 'Night'] })],
+  labels: { enabled: true },
+  sliderLabel: 'Valley',
+});`,
   },
   {
     id: 'square-handle',

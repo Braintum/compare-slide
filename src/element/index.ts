@@ -124,8 +124,10 @@ export function defineCompareSlideElement(tag = 'compare-slide'): void {
         return;
       }
       this.#stop();
-      if (layers.length !== 2) return;
-      this.instance = new CompareSlide(this, this.#resolve());
+      const options = this.#resolve();
+      const multiple = options.plugins.some((plugin) => plugin.multiple);
+      if (layers.length < 2 || (layers.length > 2 && !multiple)) return;
+      this.instance = new CompareSlide(this, options);
       this.#layers = layers;
       this.#position = this.instance.getPosition();
       this.instance.on('change', ({ position }) => (this.#position = position));

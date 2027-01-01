@@ -5,8 +5,14 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.ts'],
     coverage: {
-      include: ['src/core/**'],
-      exclude: ['src/core/input.ts', 'src/core/types.ts', 'src/core/wrapper.ts'],
+      include: ['src/core/**', 'src/plugins/**/*.ts'],
+      // Pointer handling needs a real browser. `tests/e2e` covers it.
+      exclude: [
+        'src/plugins/multi-image/index.ts',
+        'src/core/input.ts',
+        'src/core/types.ts',
+        'src/core/wrapper.ts',
+      ],
       thresholds: { lines: 90, functions: 90 },
     },
   },

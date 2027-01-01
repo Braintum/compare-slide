@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions follow [SemVer](https://semver.org).
 
+## Unreleased
+
+- New optional module `compare-slide/plugins/modes`: diagonal, circle, blend, toggle and side by side
+- New optional module `compare-slide/plugins/multi-image`: three or more images with a divider between each pair
+- Plugins: `getOptions()`, a pointer function for `claimMode`, and `multiple` to accept more than two images
+- Vue: images made with `v-for` in the default slot are now recognized
+
 ## 1.0.0 (2026-12-28)
 
 First stable release. The code is the same as in 1.0.0-rc.1.

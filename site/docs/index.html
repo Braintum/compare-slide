@@ -5,7 +5,7 @@
     <title>Documentation: compare-slide</title>
     <meta
       name="description"
-      content="Install and use compare-slide: every option with a live preview, plus styling, methods, events, accessibility, frameworks and plugins."
+      content="Install and use compare-slide: every option with a live preview, plus modes, styling, methods, events, accessibility, frameworks and plugins."
     />
     <link rel="stylesheet" href="../site.css" />
   </head>
@@ -18,6 +18,7 @@
           <a href="#start">Getting started</a>
           <a href="#frameworks">Frameworks</a>
           <a href="#options">Options</a>
+          <a href="#modes">Modes</a>
           <a href="#styling">Styling</a>
           <a href="#methods">Methods</a>
           <a href="#events">Events</a>
@@ -222,6 +223,96 @@ add_action( 'wp_enqueue_scripts', function () {
             invalid value throws a <code>TypeError</code>.
           </p>
           <!-- @options -->
+        </section>
+
+        <section id="modes">
+          <h2>Modes</h2>
+          <p>
+            Modes are other ways to compare. They are optional modules, so you only load what you
+            import. A slider can use one mode. Each module has its own stylesheet, in addition to
+            the main one.
+          </p>
+          <h3>Diagonal</h3>
+          <p>
+            <code>diagonal({ angle })</code>: from <code>-60</code> to <code>60</code> degrees, by
+            default <code>20</code>. A positive angle leans the top to the right.
+          </p>
+          <div class="examples single"><!-- @example diagonal --></div>
+          <h3>Circle</h3>
+          <p>
+            <code>circle({ x, y })</code>: the center in percent from the left and top, by default
+            <code>50</code>. The position is the size of the circle. The first image is inside, or
+            outside with <code>reverse</code>.
+          </p>
+          <div class="examples single"><!-- @example circle --></div>
+          <h3>Blend</h3>
+          <p>
+            <code>blend()</code> fades between the images. The handle runs along a track near the
+            edge, which <code>--compare-handle-offset</code> moves.
+          </p>
+          <div class="examples single"><!-- @example blend --></div>
+          <h3>Toggle</h3>
+          <p>
+            <code>toggle({ hold })</code> shows one image at a time. The buttons use your label
+            texts. With <code>hold: true</code>, people press and hold the image to see the other
+            one.
+          </p>
+          <div class="examples single"><!-- @example toggle --></div>
+          <h3>Side by side</h3>
+          <p>
+            <code>sideBySide()</code> uses two columns, or two rows with
+            <code>orientation: 'vertical'</code>. Set the space between them with
+            <code>--compare-gap</code>.
+          </p>
+          <div class="examples single"><!-- @example side-by-side --></div>
+          <h3>Three images or more</h3>
+          <p>
+            <code>multiImage(options)</code> puts a divider between each pair of images. Each one is
+            a slider control of its own. Create one <code>multiImage()</code> for each slider.
+          </p>
+          <div class="examples single"><!-- @example multi-image --></div>
+          <dl class="reference">
+            <dt><code>positions</code></dt>
+            <dd>Starting positions, one less than there are images. By default evenly spaced.</dd>
+            <dt><code>minSize</code></dt>
+            <dd>
+              Smallest share each image keeps, in percent. By default <code>5</code>. With
+              <code>0</code> an image can be closed completely.
+            </dd>
+            <dt><code>names</code></dt>
+            <dd>Names for labels and screen readers. By default the alt texts.</dd>
+            <dt><code>onChange</code></dt>
+            <dd>
+              Called with <code>{ positions, previousPositions, index, source }</code> after every
+              move.
+            </dd>
+          </dl>
+          <p>
+            The object that <code>multiImage()</code> returns has the methods
+            <code>getPositions()</code>, <code>setPositions(positions)</code> and
+            <code>reset()</code>. The normal position and its events do not apply in this mode.
+          </p>
+          <h3>With frameworks and script tags</h3>
+          <p>
+            In React and Vue, pass the mode in the <code>plugins</code> prop. It is read once, when
+            the component mounts. On the custom element, set
+            <code>element.options = { plugins: [circle()] }</code>. Without a build tool, load the
+            script file of the module:
+          </p>
+          <!--code html
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="plugins/modes/style.css">
+<script src="compare-slide.global.js"></script>
+<script src="plugins/modes/modes.global.js"></script>
+<script>
+  new CompareSlide('#comparison', { plugins: [CompareSlideModes.circle()] });
+</script>
+-->
+          <p>
+            <a href="https://github.com/Braintum/compare-slide/blob/main/docs/modes.md"
+              >Which options work in which mode</a
+            >
+          </p>
         </section>
 
         <section id="styling">
@@ -529,9 +620,11 @@ defineCompareSlideElement(); // or defineCompareSlideElement('my-comparison')
           <h3>What a plugin receives</h3>
           <dl class="reference">
             <dt><code>root</code>, <code>viewport</code>, <code>layers</code></dt>
-            <dd>The container, an overlay with exactly the frame's size, and the two images.</dd>
+            <dd>The container, an overlay with exactly the frame's size, and the images.</dd>
             <dt><code>getState()</code></dt>
             <dd>Position, orientation, reverse and disabled.</dd>
+            <dt><code>getOptions()</code></dt>
+            <dd>All current options. Read them again in <code>onRender</code>.</dd>
             <dt><code>setPosition(position, source)</code></dt>
             <dd>Moves the divider.</dd>
             <dt><code>on(event, handler)</code></dt>
@@ -540,16 +633,20 @@ defineCompareSlideElement(); // or defineCompareSlideElement('my-comparison')
             <dd>Runs now and after every render.</dd>
             <dt><code>schedule(callback)</code></dt>
             <dd>Runs in the next frame, unless the slider is destroyed first.</dd>
-            <dt><code>claimMode(id)</code></dt>
-            <dd>Turns off the built-in clipping so you can draw your own.</dd>
+            <dt><code>claimMode(id, locate)</code></dt>
+            <dd>
+              Turns off the built-in clipping so you can draw your own. The optional function
+              <code>locate(x, y, width, height, dragging)</code> turns a pointer into a position.
+            </dd>
             <dt><code>claimGesture(handler)</code></dt>
             <dd>Sees pointer presses first. Return <code>true</code> to keep one.</dd>
             <dt><code>addCleanup(callback)</code></dt>
             <dd>Runs on destroy.</dd>
           </dl>
           <p>
-            Ids must be unique, and only one plugin can claim the mode or the gesture. Undo every
-            change you make when the slider is destroyed.
+            Set <code>multiple: true</code> on a plugin to accept more than two images. Ids must be
+            unique, and only one plugin can claim the mode or the gesture. Undo every change you
+            make when the slider is destroyed.
           </p>
         </section>
 

@@ -56,7 +56,10 @@ export class CompareSlide {
       options,
     ));
     this.initial = { position: o.position, orientation: o.orientation, reverse: o.reverse };
-    const layers = findLayers(root);
+    const layers = findLayers(
+      root,
+      o.plugins.some((plugin) => plugin.multiple),
+    );
 
     this.view = new View(root, layers);
     this.input = attachInput(root, this.view, {
@@ -66,6 +69,7 @@ export class CompareSlide {
       dragStart: () => this.emit('dragstart', { position: this.o.position }),
       dragEnd: (cancelled) => this.emit('dragend', { position: this.o.position, cancelled }),
       gesture: (event) => this.plugins.gesture(event),
+      locate: (...args) => this.plugins.locate?.(...args),
     });
     this.plugins = new PluginHost(
       {
@@ -73,6 +77,7 @@ export class CompareSlide {
         viewport: this.view.ui,
         layers,
         getState: () => this.state(),
+        getOptions: () => this.o,
         setPosition: (position, source) => this.setPosition(position, source),
         on: this.on.bind(this),
       },

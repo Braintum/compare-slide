@@ -98,3 +98,38 @@ test('examples do what they say', async ({ page }) => {
   await expect(page.locator('#remote-value')).toHaveText('0%');
   await expect(page.getByRole('slider', { name: 'House, custom element' })).toHaveValue('50');
 });
+
+test('modes are shown on the home page, in the playground, examples and docs', async ({ page }) => {
+  await page.goto('/');
+  const demo = page.locator('#mode-demo');
+  await expect(demo).toHaveAttribute('data-cs-mode', 'circle');
+  await page.locator('#modes').getByRole('button', { name: 'Toggle' }).click();
+  await demo.getByRole('button', { name: 'Built' }).click();
+  await expect(demo).toHaveAttribute('data-cs-show', 'after');
+
+  const code = page.locator('#snippet');
+  await page.locator('#controls [name="mode"]').selectOption('diagonal');
+  await expect(page.locator('#demo')).toHaveAttribute('data-cs-mode', 'diagonal');
+  await expect(code).toContainText('CompareSlideModes.diagonal()');
+  for (const format of ['npm', 'react', 'vue', 'element']) {
+    await page.getByLabel('Code for').selectOption(format);
+    await expect(code).toContainText("import { diagonal } from 'compare-slide/plugins/modes';");
+    await expect(code).toContainText('plugins');
+  }
+  await page.getByRole('slider', { name: 'Playground' }).press('End');
+  await page.getByLabel('Code for').selectOption('npm');
+  await expect(code).toContainText('position: 100');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(code).not.toContainText('diagonal');
+  await expect(page.locator('#demo')).not.toHaveAttribute('data-cs-mode');
+
+  for (const path of ['/examples/', '/docs/']) {
+    await page.goto(path);
+    for (const id of ['diagonal', 'circle', 'blend', 'toggle', 'side-by-side', 'multi-image']) {
+      await expect(page.locator(`#${id}`)).toHaveAttribute('data-cs-mode', id);
+    }
+    await expect(page.getByRole('slider', { name: 'Valley: Day / Black and white' })).toHaveCount(
+      1,
+    );
+  }
+});

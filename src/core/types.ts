@@ -83,21 +83,36 @@ export interface CompareState {
   readonly disabled: boolean;
 }
 
+/**
+ * Turns a pointer into a position from 0 to 100. `x` and `y` are pixels from the top left of a
+ * frame of `width` by `height`. While dragging, only the change since the press counts, so make
+ * sure that both 0 and 100 can be reached without leaving the frame.
+ */
+export type Locate = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  dragging: boolean,
+) => number;
+
 export interface PluginContext {
   readonly root: HTMLElement;
   /** Overlay with exactly the size of the comparison frame. */
   readonly viewport: HTMLElement;
   /** The `img` or `picture` elements, in document order. */
-  readonly layers: readonly [HTMLElement, HTMLElement];
+  readonly layers: readonly [HTMLElement, HTMLElement, ...HTMLElement[]];
   getState(): CompareState;
+  /** All current options. Read them again after every render; never change them. */
+  getOptions(): Readonly<ResolvedOptions>;
   setPosition(position: number, source?: ChangeSource): void;
   on: CompareSlide['on'];
   /** Runs after every render, and once right away. */
   onRender(callback: (state: CompareState) => void): void;
   /** Runs once in the next animation frame, unless the comparison is destroyed first. */
   schedule(callback: () => void): void;
-  /** Take over image clipping. Only one plugin may do this. */
-  claimMode(id: string): void;
+  /** Take over image clipping, and pointer positions if needed. Only one plugin may do this. */
+  claimMode(id: string, locate?: Locate): void;
   /** Get first refusal of pointer presses. Return true to keep one. Only one plugin may do this. */
   claimGesture(handler: (event: PointerEvent) => boolean): void;
   addCleanup(callback: () => void): void;
@@ -107,5 +122,7 @@ export interface ComparePlugin {
   readonly id: string;
   /** Ids of plugins that must be listed earlier. */
   readonly requires?: readonly string[];
+  /** Accept more than two images. */
+  readonly multiple?: boolean;
   install(context: PluginContext): void | (() => void);
 }

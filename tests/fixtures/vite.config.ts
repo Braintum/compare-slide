@@ -22,6 +22,19 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      {
+        find: 'compare-slide/plugins/modes/style.css',
+        replacement: src('plugins/modes/style.css'),
+      },
+      { find: 'compare-slide/plugins/modes', replacement: src('plugins/modes/index.ts') },
+      {
+        find: 'compare-slide/plugins/multi-image/style.css',
+        replacement: src('plugins/multi-image/style.css'),
+      },
+      {
+        find: 'compare-slide/plugins/multi-image',
+        replacement: src('plugins/multi-image/index.ts'),
+      },
       { find: 'compare-slide/style.css', replacement: src('styles/core.css') },
       { find: 'compare-slide/element', replacement: src('element/index.ts') },
       { find: 'compare-slide/react', replacement: src('react/index.ts') },

@@ -10,15 +10,17 @@ function create(tag: string, name: string, parent: Element): HTMLElement {
   return element;
 }
 
-/** Finds the two `img`/`picture` children, or throws. */
-export function findLayers(root: Element): [HTMLElement, HTMLElement] {
+export type Layers = [HTMLElement, HTMLElement, ...HTMLElement[]];
+
+/** Finds the `img`/`picture` children, or throws. Only a plugin can ask for more than two. */
+export function findLayers(root: Element, multiple = false): Layers {
   const layers = [...root.children].filter((el) => /^(img|picture)$/i.test(el.tagName));
-  if (layers.length !== 2) {
+  if (layers.length < 2 || (!multiple && layers.length > 2)) {
     throw new Error(
       `[compare-slide] Expected 2 direct <img> or <picture> children, found ${layers.length}`,
     );
   }
-  return layers as [HTMLElement, HTMLElement];
+  return layers as Layers;
 }
 
 /** Owns every DOM change the library makes, and can undo all of them. */
@@ -32,11 +34,10 @@ export class View {
 
   constructor(
     private root: HTMLElement,
-    readonly layers: [HTMLElement, HTMLElement],
+    layers: Layers,
   ) {
     this.addClass(root, PREFIX);
-    this.addClass(layers[0], `${PREFIX}__before`);
-    this.addClass(layers[1], `${PREFIX}__after`);
+    layers.forEach((layer, i) => this.addClass(layer, `${PREFIX}__${i ? 'after' : 'before'}`));
 
     this.ui = create('div', 'ui', root);
     this.labels = ['before', 'after'].map((side) => {

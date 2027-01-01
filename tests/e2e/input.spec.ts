@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { events, images, open, position } from './helpers';
+import { events, images, open, position, swipe } from './helpers';
 
 test('drags the handle without a jump, past the edges, and to both ends', async ({ page }) => {
   await open(page);
@@ -175,28 +175,6 @@ test('tap moves the divider on touch screens', async ({ page, hasTouch }) => {
   await page.touchscreen.tap(75, 30);
   expect(await position(page)).toBe(25);
 });
-
-type Point = [number, number];
-
-/** Moves a real finger along the points, through the Chrome DevTools protocol. */
-async function swipe(page: Page, ...points: Point[]) {
-  const cdp = await page.context().newCDPSession(page);
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at: Point[]) =>
-    cdp.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: at.map(([x, y]) => ({ x, y })),
-    });
-  await send('touchStart', [points[0]!]);
-  for (const [n, to] of points.slice(1).entries()) {
-    const from = points[n]!;
-    for (let i = 1; i <= 10; i++) {
-      const at = (axis: 0 | 1) => from[axis] + ((to[axis] - from[axis]) * i) / 10;
-      await send('touchMove', [[at(0), at(1)]]);
-      await page.waitForTimeout(16);
-    }
-  }
-  await send('touchEnd', []);
-}
 
 /** A page that can scroll both up and down, with the comparison at the top of the screen. */
 async function openScrolled(page: Page, options: Parameters<typeof open>[1]) {

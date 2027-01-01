@@ -1,0 +1,61 @@
+/* Every layer, label, line and handle has its own `--compare-position`, so the core styles for
+   lines and handles apply unchanged. A layer reaches from `--cs-from` to that position. */
+@property --cs-from {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.compare-slide[data-cs-mode='multi-image'] > :is(.compare-slide__before, .compare-slide__after),
+.compare-slide[data-cs-mode='multi-image'] .compare-slide__label-clip {
+  clip-path: inset(0 calc(100% - var(--compare-position, 100%)) 0 var(--cs-from, 0%));
+}
+
+.compare-slide[data-cs-mode='multi-image'][data-cs-orientation='vertical']
+  > :is(.compare-slide__before, .compare-slide__after),
+.compare-slide[data-cs-mode='multi-image'][data-cs-orientation='vertical']
+  .compare-slide__label-clip {
+  clip-path: inset(var(--cs-from, 0%) 0 calc(100% - var(--compare-position, 100%)) 0);
+}
+
+.compare-slide[data-cs-multi-glide] > :is(.compare-slide__before, .compare-slide__after),
+.compare-slide[data-cs-multi-glide] .compare-slide__multi {
+  transition-duration: var(--compare-duration, 0.28s);
+  transition-property: --compare-position, --cs-from;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The core's own controls and labels are for two images. */
+.compare-slide[data-cs-mode='multi-image'] > .compare-slide__ui > :not(.compare-slide__multi) {
+  display: none;
+}
+
+.compare-slide[data-cs-mode='multi-image'][data-cs-drag] {
+  cursor: auto;
+  touch-action: auto;
+}
+
+.compare-slide[data-cs-mode='multi-image']
+  .compare-slide__handle:not([data-cs-active])
+  > .compare-slide__grip {
+  transform: none;
+}
+
+/* Each label starts where its image does, and is cut off with it. */
+.compare-slide[data-cs-mode='multi-image'] .compare-slide__label {
+  left: calc(var(--cs-from, 0%) + 12px);
+  max-width: calc(var(--compare-position, 100%) - var(--cs-from, 0%) - 24px);
+}
+
+.compare-slide[data-cs-mode='multi-image'][data-cs-orientation='vertical'] .compare-slide__label {
+  top: calc(var(--cs-from, 0%) + 12px);
+  left: 12px;
+  max-width: calc(100% - 24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-slide[data-cs-multi-glide] > *,
+  .compare-slide[data-cs-multi-glide] .compare-slide__multi {
+    transition: none;
+  }
+}

@@ -22,6 +22,8 @@ const modules = build({
         'element/index': 'src/element/index.ts',
         'react/index': 'src/react/index.ts',
         'vue/index': 'src/vue/index.ts',
+        'plugins/modes/index': 'src/plugins/modes/index.ts',
+        'plugins/multi-image/index': 'src/plugins/multi-image/index.ts',
       },
       formats: ['es'],
     },
@@ -44,23 +46,31 @@ const script = (entry, file, name) =>
     },
   });
 
-const css = build({
-  ...shared,
-  build: {
-    target,
-    emptyOutDir: false,
-    rolldownOptions: {
-      input: { style: 'src/styles/core.css' },
-      output: { assetFileNames: 'style.css' },
+const css = (input, file) =>
+  build({
+    ...shared,
+    build: {
+      target,
+      emptyOutDir: false,
+      rolldownOptions: {
+        input: { style: input },
+        output: { assetFileNames: file },
+      },
     },
-  },
-});
+  });
+
+const plugin = (name, global) => [
+  script(`src/plugins/${name}/index.ts`, `plugins/${name}/${name}.global.js`, global),
+  css(`src/plugins/${name}/style.css`, `plugins/${name}/style.css`),
+];
 
 await Promise.all([
   modules,
   script('src/global.ts', 'compare-slide.global.js', 'CompareSlide'),
   script('src/element/global.ts', 'compare-slide-element.global.js', 'CompareSlideElement'),
-  css,
+  css('src/styles/core.css', 'style.css'),
+  ...plugin('modes', 'CompareSlideModes'),
+  ...plugin('multi-image', 'CompareSlideMultiImage'),
   run('npx', ['tsc', '-p', 'tsconfig.build.json']),
   cp('LICENSE', 'dist/LICENSE'),
 ]);

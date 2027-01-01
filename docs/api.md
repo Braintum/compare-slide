@@ -1,6 +1,6 @@
 # API
 
-A comparison is a container with exactly two direct children, each an `<img>` or a `<picture>`. The first is the _before_ image, the second the _after_ image. The first image sets the height of the frame.
+A comparison is a container with exactly two direct children, each an `<img>` or a `<picture>`. The first is the _before_ image, the second the _after_ image. The first image sets the height of the frame. The [multi-image mode](modes.md#multi-image) accepts more.
 
 Position is always a physical percentage: from the left edge when horizontal, from the top when vertical. `reverse` and right-to-left text do not change that.
 
@@ -41,7 +41,7 @@ In HTML, use the attribute with a `data-` prefix on a `data-compare-slide` conta
 | `sliderLabel`    | `slider-label`    | `'Image comparison'`  | Accessible name. Give each comparison on a page its own                                            |
 | `valueText`      |                   | shares of both images | `(position) => string`, read by screen readers                                                     |
 | `handle`         |                   | two arrows            | An element to show inside the handle                                                               |
-| `plugins`        |                   | `[]`                  | See [plugins](plugins.md). Cannot change later                                                     |
+| `plugins`        |                   | `[]`                  | [Modes](modes.md) and your own [plugins](plugins.md). Cannot change later                          |
 
 Unknown options and invalid values throw a `TypeError`.
 

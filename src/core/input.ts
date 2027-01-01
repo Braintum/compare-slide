@@ -1,5 +1,5 @@
 import { dragPosition, keyPosition, toPercent } from './geometry';
-import type { ResolvedOptions } from './types';
+import type { Locate, ResolvedOptions } from './types';
 import type { View } from './view';
 
 export interface InputHost {
@@ -10,6 +10,8 @@ export interface InputHost {
   dragEnd(cancelled: boolean): void;
   /** Lets a plugin claim the press. */
   gesture(event: PointerEvent): boolean;
+  /** Lets a mode decide which position a pointer means. */
+  locate(...args: Parameters<Locate>): number | undefined;
 }
 
 /** Movement in px before a touch counts as a drag, or a press stops being a click. */
@@ -19,6 +21,8 @@ interface Press {
   id: number;
   x: number;
   y: number;
+  /** Where a click here moves the divider. */
+  target: number;
   /** Press position and divider position at the time, in percent. */
   start: number;
   from: number;
@@ -41,11 +45,14 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
   const vertical = () => host.options().orientation === 'vertical';
 
   /** Pointer position in percent of the frame. Measures only when the cache is empty. */
-  const locate = (event: PointerEvent): number => {
-    rect ??= view.ui.getBoundingClientRect();
-    return vertical()
-      ? toPercent(event.clientY - rect.top, rect.height)
-      : toPercent(event.clientX - rect.left, rect.width);
+  const locate = (event: PointerEvent, dragging = false): number => {
+    const { left, top, width, height } = (rect ??= view.ui.getBoundingClientRect());
+    const x = event.clientX - left;
+    const y = event.clientY - top;
+    return (
+      host.locate(x, y, width, height, dragging) ??
+      (vertical() ? toPercent(y, height) : toPercent(x, width))
+    );
   };
 
   /** A finger cannot hover, so touch never does. */
@@ -55,7 +62,7 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
     cancelAnimationFrame(frame);
     frame = 0;
     if (latest && press?.dragging) {
-      host.move(dragPosition(locate(latest), press.start, press.from), 'pointer');
+      host.move(dragPosition(locate(latest, true), press.start, press.from), 'pointer');
     } else if (latest && !press && hovers(latest) && !host.options().disabled) {
       host.move(locate(latest), 'pointer');
     }
@@ -98,13 +105,14 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
 
       rect = view.ui.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const start = locate(event);
+      const target = locate(event);
       latest = null;
       press = {
         id: event.pointerId,
         x: event.clientX,
         y: event.clientY,
-        start,
+        target,
+        start: locate(event, true),
         from: host.position(),
         draggable,
         dragging: false,
@@ -115,8 +123,8 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
       else if (draggable && event.pointerType !== 'touch') {
         // Mouse and pen: go to the pointer at once. Touch waits, it may be a scroll.
         if (o.clickToMove) {
-          press.from = start;
-          host.move(start, 'pointer', true);
+          press.from = target;
+          host.move(target, 'pointer', true);
         }
         if (press) startDrag();
       }
@@ -146,7 +154,7 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
       if (Math.max(dx, dy) > SLOP) press.moved = true;
       if (!press.dragging) {
         if (!press.draggable || !press.moved || (vertical() ? dy < dx : dx < dy)) return;
-        if (host.options().clickToMove) press.from = press.start;
+        if (host.options().clickToMove) press.from = press.target;
         startDrag();
       }
       queue(event);
@@ -180,7 +188,7 @@ export function attachInput(root: HTMLElement, view: View, host: InputHost) {
     (event) => {
       if (event.pointerId !== press?.id) return;
       const tap = !press.dragging && !press.moved && host.options().clickToMove;
-      const target = press.start;
+      const { target } = press;
       finish(false);
       if (tap) host.move(target, 'pointer', true);
     },

@@ -1,7 +1,9 @@
 import CompareSlide, { type ComparePlugin, type CompareSlideOptions } from 'compare-slide';
+import * as modes from 'compare-slide/plugins/modes';
+import 'compare-slide/plugins/modes/style.css';
 import { $, $$, choices, slider } from './common';
 import { tokens, type Lang } from './highlight';
-import { snippet, type Format } from './snippets';
+import { snippet, type Format, type Mode } from './snippets';
 
 /* Hero. The headline moves into the slider, so it changes color exactly at the divider. */
 const headline: ComparePlugin = {
@@ -41,6 +43,21 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 choices($('#directions'), (button) =>
   slider('#direction-demo').update(JSON.parse(button.dataset.set!) as CompareSlideOptions),
 );
+
+/** A mode cannot change later, so this starts the slider again and keeps its position. */
+function start(element: HTMLElement, mode: Mode | '', options: CompareSlideOptions = {}) {
+  const old = CompareSlide.get(element);
+  const position = old?.getPosition() ?? 50;
+  old?.destroy();
+  return new CompareSlide(element, {
+    position,
+    ...options,
+    plugins: mode ? [modes[mode]()] : [],
+  });
+}
+const modeDemo = $<HTMLElement>('#mode-demo');
+choices($('#modes'), (button) => start(modeDemo, button.dataset.mode as Mode));
+start(modeDemo, 'circle');
 
 const keyboard = slider('#keyboard-demo');
 const range = $<HTMLInputElement>('.compare-slide__range', keyboard.element);
@@ -105,7 +122,8 @@ choices($('#looks'), (button) => setLook(button.dataset.look!));
 setLook('');
 
 /* Playground */
-const demo = slider('#demo');
+let demo = slider('#demo');
+let mode: Mode | '' = '';
 const form = $<HTMLFormElement>('#controls');
 const format = $<HTMLSelectElement>('#format');
 const styles = $$<HTMLInputElement>('[type="range"], [type="color"]', form);
@@ -128,12 +146,16 @@ function readForm(): CompareSlideOptions {
 
 const showCode = () => {
   const position = Math.round(demo.getPosition());
-  const code = snippet(format.value as Format, { ...readForm(), position });
+  const code = snippet(format.value as Format, { ...readForm(), position }, mode);
   const changed = styles.filter((input) => input.value !== input.defaultValue);
   const css = Object.fromEntries(
     changed.map((input) => [input.name, input.value + (input.dataset.unit ?? '')]),
   );
-  const target = { html: '[data-compare-slide]', npm: '#comparison', element: 'compare-slide' };
+  const target = {
+    html: mode ? '#comparison' : '[data-compare-slide]',
+    npm: '#comparison',
+    element: 'compare-slide',
+  };
   const selector = target[format.value as keyof typeof target] ?? '.compare-slide';
   const lang = ['npm', 'react'].includes(format.value) ? 'js' : 'html';
   show(
@@ -143,6 +165,12 @@ const showCode = () => {
   );
 };
 const apply = () => {
+  const chosen = String(new FormData(form).get('mode')) as Mode | '';
+  if (chosen !== mode) {
+    mode = chosen;
+    demo = start(demo.element, mode, readForm());
+    demo.on('change', showCode);
+  }
   demo.update(readForm());
   for (const input of styles) {
     const value = input.value === input.defaultValue ? '' : input.value;

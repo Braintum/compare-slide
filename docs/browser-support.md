@@ -27,6 +27,8 @@ Tests run with Playwright 1.66 (28 December 2026). The minimum versions come fro
 - **`hover` needs a mouse.** Fingers cannot hover, so on touch screens the slider is dragged as usual. A hovering pen should work too, but has not been tested.
 - **Carousels:** inside a horizontally scrolling carousel, dragging the slider will not scroll the carousel.
 - **iOS back gesture:** a swipe from the very edge of the screen may go back instead of moving a full-width slider.
+- **Modes before the script runs:** server HTML shows the normal 50/50 split until JavaScript starts the [mode](modes.md).
+- **Multi-image on small screens:** with many images, handles lie partly on top of each other. The one used last is in front.
 - **Images must be direct children.** `<figure>`, links and videos are not supported as layers.
 - **Images of different shapes** are fitted into the frame of the first one. Subjects line up only if both photos were framed the same way.
 - **Two copies of the library** on one page do not know about each other's instances.

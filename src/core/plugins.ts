@@ -1,14 +1,16 @@
-import type { ComparePlugin, PluginContext } from './types';
+import type { ComparePlugin, Locate, PluginContext } from './types';
 
 type BaseContext = Pick<
   PluginContext,
-  'root' | 'viewport' | 'layers' | 'getState' | 'setPosition' | 'on'
+  'root' | 'viewport' | 'layers' | 'getState' | 'getOptions' | 'setPosition' | 'on'
 >;
 
 /** Installs plugins in order. On failure everything already installed is rolled back. */
 export class PluginHost {
   private cleanups: (() => void)[] = [];
   private renderers = new Set<Parameters<PluginContext['onRender']>[0]>();
+  /** Set by the plugin that owns the mode. */
+  locate: Locate | undefined;
   private gestureHandler: ((event: PointerEvent) => boolean) | null = null;
 
   constructor(
@@ -66,12 +68,14 @@ export class PluginHost {
         const frame = requestAnimationFrame(callback);
         cleanups.push(() => cancelAnimationFrame(frame));
       },
-      claimMode: (id) => {
+      claimMode: (id, locate) => {
         if (this.modeOwner) this.conflict(owner, 'mode');
         this.modeOwner = owner;
+        this.locate = locate;
         this.setMode(id);
         cleanups.push(() => {
           this.modeOwner = '';
+          this.locate = undefined;
           this.setMode(null);
         });
       },

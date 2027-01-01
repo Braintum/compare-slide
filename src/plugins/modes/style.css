@@ -1,0 +1,344 @@
+/* Diagonal. `skew` is how far the divider leans across the frame, `grow` its size without sign. */
+.compare-slide[data-cs-mode='diagonal'] {
+  --cs-mid: calc(
+    var(--compare-position, 50%) + (var(--compare-position, 50%) - 50%) * var(--cs-grow, 0)
+  );
+  --cs-near: calc(var(--cs-mid) + 50% * var(--cs-skew, 0));
+  --cs-far: calc(var(--cs-mid) - 50% * var(--cs-skew, 0));
+  --cs-start: polygon(0 0, var(--cs-near) 0, var(--cs-far) 100%, 0 100%);
+  --cs-end: polygon(100% 0, var(--cs-near) 0, var(--cs-far) 100%, 100% 100%);
+}
+
+.compare-slide[data-cs-mode='diagonal'][data-cs-orientation='vertical'] {
+  --cs-start: polygon(0 0, 0 var(--cs-near), 100% var(--cs-far), 100% 0);
+  --cs-end: polygon(0 100%, 0 var(--cs-near), 100% var(--cs-far), 100% 100%);
+}
+
+.compare-slide[data-cs-mode='diagonal'] .compare-slide__divider {
+  inset: -100% auto -100% var(--cs-mid);
+  transform: translateX(-50%) rotate(var(--cs-angle, 0deg));
+}
+
+.compare-slide[data-cs-mode='diagonal'][data-cs-orientation='vertical'] .compare-slide__divider {
+  inset: var(--cs-mid) -100% auto;
+  transform: translateY(-50%) rotate(var(--cs-angle, 0deg));
+}
+
+.compare-slide[data-cs-mode='diagonal'] .compare-slide__handle {
+  --cs-along: clamp(var(--cs-size) / 2, var(--cs-mid), 100% - var(--cs-size) / 2);
+}
+
+/* Circle. The inside is clipped and the outside masked, because no clip shape has a hole.
+   Safari draws nothing at all for a gradient without a size, so it always keeps a trace of one. */
+.compare-slide[data-cs-mode='circle'] {
+  --cs-start: circle(
+    calc(var(--compare-position, 50%) * var(--cs-radius, 1)) at var(--cs-x) var(--cs-y)
+  );
+  --cs-end: none;
+  --cs-hole: radial-gradient(
+    ellipse calc(var(--compare-position, 50%) * var(--cs-radius-x, 1) + 0.01%)
+      calc(var(--compare-position, 50%) * var(--cs-radius-y, 1) + 0.01%) at var(--cs-x) var(--cs-y),
+    transparent 100%,
+    #000 100%
+  );
+}
+
+.compare-slide[data-cs-mode='circle']:not([data-cs-reverse]) > .compare-slide__after,
+.compare-slide[data-cs-mode='circle'][data-cs-reverse] > .compare-slide__before,
+.compare-slide[data-cs-mode='circle']:not([data-cs-reverse]) .compare-slide__label-clip--after,
+.compare-slide[data-cs-mode='circle'][data-cs-reverse] .compare-slide__label-clip--before {
+  -webkit-mask-image: var(--cs-hole);
+  mask-image: var(--cs-hole);
+}
+
+.compare-slide[data-cs-mode='circle'] > .compare-slide__ui > .compare-slide__divider {
+  --cs-line: var(--compare-divider-width, 2px);
+  inset: var(--cs-y) auto auto var(--cs-x);
+  box-sizing: border-box;
+  width: calc(var(--compare-position, 50%) * var(--cs-radius-x, 1) * 2 + var(--cs-line));
+  height: auto;
+  aspect-ratio: 1;
+  background: none;
+  border: var(--cs-line) solid var(--compare-divider-color, #fff);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.compare-slide[data-cs-mode='circle'] > .compare-slide__ui > .compare-slide__handle {
+  --cs-half: calc(var(--cs-size) / 2);
+  top: clamp(var(--cs-half), var(--cs-y), 100% - var(--cs-half));
+  left: clamp(
+    var(--cs-half),
+    var(--cs-x) + var(--compare-position, 50%) * var(--cs-radius-x, 1) * var(--cs-side-x, 1),
+    100% - var(--cs-half)
+  );
+}
+
+.compare-slide[data-cs-mode='circle'][data-cs-orientation='vertical']
+  > .compare-slide__ui
+  > .compare-slide__handle {
+  top: clamp(
+    var(--cs-half),
+    var(--cs-y) + var(--compare-position, 50%) * var(--cs-radius-y, 1) * var(--cs-side-y, 1),
+    100% - var(--cs-half)
+  );
+  left: clamp(var(--cs-half), var(--cs-x), 100% - var(--cs-half));
+}
+
+/* The inner label follows the top of the circle. */
+.compare-slide[data-cs-mode='circle']:not([data-cs-reverse]) .compare-slide__label-clip--before > *,
+.compare-slide[data-cs-mode='circle'][data-cs-reverse] .compare-slide__label-clip--after > * {
+  top: max(12px, var(--cs-y) - var(--compare-position, 50%) * var(--cs-radius-y, 1) * 0.7);
+  right: auto;
+  bottom: auto;
+  left: clamp(20%, var(--cs-x), 80%);
+  transform: translateX(-50%);
+}
+
+/* Blend. The image below is solid until the last tenth, so the background never shines through,
+   and is gone at the very end, so it does not show behind a transparent image. */
+.compare-slide[data-cs-mode='blend'] {
+  --cs-start: none;
+  --cs-end: none;
+  --cs-first: var(--compare-position, 50%);
+  --cs-second: calc(100% - var(--compare-position, 50%));
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-reverse] {
+  --cs-first: calc(100% - var(--compare-position, 50%));
+  --cs-second: var(--compare-position, 50%);
+}
+
+.compare-slide[data-cs-mode='blend'] > .compare-slide__before {
+  opacity: calc(var(--cs-first) * 10);
+}
+
+.compare-slide[data-cs-mode='blend'] > .compare-slide__after,
+.compare-slide[data-cs-mode='blend'] .compare-slide__label-clip--after {
+  opacity: var(--cs-second);
+}
+
+.compare-slide[data-cs-mode='blend'] .compare-slide__label-clip--before {
+  opacity: var(--cs-first);
+}
+
+/* The line becomes the track the handle runs along. */
+.compare-slide[data-cs-mode='blend'] > .compare-slide__ui {
+  --cs-track: var(
+    --compare-handle-offset,
+    calc(100% - var(--compare-handle-size, 44px) / 2 - 12px)
+  );
+}
+
+.compare-slide[data-cs-mode='blend'] > .compare-slide__ui > .compare-slide__divider {
+  inset: var(--cs-track) 0 auto;
+  width: auto;
+  height: var(--compare-divider-width, 2px);
+  transform: translateY(-50%);
+}
+
+.compare-slide[data-cs-mode='blend'] > .compare-slide__ui > .compare-slide__handle {
+  top: var(--cs-track);
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical']
+  > .compare-slide__ui
+  > .compare-slide__divider {
+  inset: 0 auto 0 var(--cs-track);
+  width: var(--compare-divider-width, 2px);
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical']
+  > .compare-slide__ui
+  > .compare-slide__handle {
+  top: var(--cs-along);
+  left: var(--cs-track);
+}
+
+/* Each label sits at the end of the track where its image is fully visible. */
+.compare-slide[data-cs-mode='blend']:not([data-cs-reverse]) .compare-slide__label-clip--before > *,
+.compare-slide[data-cs-mode='blend'][data-cs-reverse] .compare-slide__label-clip--after > * {
+  right: 12px;
+  left: auto;
+}
+
+.compare-slide[data-cs-mode='blend']:not([data-cs-reverse]) .compare-slide__label-clip--after > *,
+.compare-slide[data-cs-mode='blend'][data-cs-reverse] .compare-slide__label-clip--before > * {
+  right: auto;
+  left: 12px;
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical'] .compare-slide__label {
+  right: auto;
+  left: 12px;
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical']:not([data-cs-reverse])
+  .compare-slide__label-clip--before
+  > *,
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical'][data-cs-reverse]
+  .compare-slide__label-clip--after
+  > * {
+  top: auto;
+  bottom: 12px;
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical']:not([data-cs-reverse])
+  .compare-slide__label-clip--after
+  > *,
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical'][data-cs-reverse]
+  .compare-slide__label-clip--before
+  > * {
+  top: 12px;
+  bottom: auto;
+}
+
+/* Toggle and side by side have nothing to drag. */
+.compare-slide:is([data-cs-mode='toggle'], [data-cs-mode='side-by-side'])
+  > .compare-slide__ui
+  > :is(.compare-slide__divider, .compare-slide__handle),
+.compare-slide[data-cs-mode='toggle'] .compare-slide__label-clip {
+  display: none;
+}
+
+.compare-slide[data-cs-mode='side-by-side'][data-cs-drag] {
+  cursor: auto;
+  touch-action: auto;
+}
+
+/* Toggle */
+.compare-slide[data-cs-mode='toggle'][data-cs-drag] {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.compare-slide[data-cs-mode='toggle'][data-cs-disabled] {
+  cursor: default;
+}
+
+.compare-slide[data-cs-show='after'] > .compare-slide__before,
+.compare-slide[data-cs-show='before'] > .compare-slide__after {
+  visibility: hidden;
+}
+
+.compare-slide__toggle {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  padding: 3px;
+  pointer-events: auto;
+  background: var(--compare-label-background, rgb(17 24 39 / 78%));
+  border-radius: var(--compare-label-radius, 999px);
+  transform: translateX(-50%);
+}
+
+.compare-slide__toggle > button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1.1em;
+  margin: 0;
+  overflow: hidden;
+  font: var(--compare-label-font, 500 13px/1.3 system-ui, sans-serif);
+  color: var(--compare-label-color, #fff);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+}
+
+.compare-slide__toggle > button[aria-pressed='true'] {
+  color: var(--compare-handle-icon-color, #1f2937);
+  background: var(--compare-handle-color, #fff);
+}
+
+.compare-slide__toggle > button:focus-visible {
+  outline: 3px solid var(--compare-focus-color, #1d4ed8);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.compare-slide__toggle > button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Side by side. Both halves are as large as the first image needs. */
+.compare-slide[data-cs-mode='side-by-side'] {
+  --cs-gap: var(--compare-gap, 4px);
+  --cs-start: none;
+  --cs-end: none;
+  display: grid;
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  gap: var(--cs-gap);
+}
+
+.compare-slide[data-cs-mode='side-by-side'][data-cs-orientation='vertical'] {
+  grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
+}
+
+.compare-slide[data-cs-mode='side-by-side'][data-cs-mode][data-cs-orientation]
+  > .compare-slide__after,
+.compare-slide[data-cs-mode='side-by-side'][data-cs-ratio][data-cs-orientation]
+  > .compare-slide__before {
+  position: relative;
+  height: 0;
+  min-height: 100%;
+}
+
+.compare-slide[data-cs-mode='side-by-side'][data-cs-reverse] > .compare-slide__before {
+  order: 1;
+}
+
+/* Each label stays on its own image. */
+.compare-slide[data-cs-mode='side-by-side'] .compare-slide__label-clip {
+  inset: 0 calc(50% + var(--cs-gap) / 2) 0 0;
+}
+
+.compare-slide[data-cs-mode='side-by-side']:not([data-cs-reverse])
+  .compare-slide__label-clip--after,
+.compare-slide[data-cs-mode='side-by-side'][data-cs-reverse] .compare-slide__label-clip--before {
+  inset: 0 0 0 calc(50% + var(--cs-gap) / 2);
+}
+
+.compare-slide[data-cs-mode='side-by-side'][data-cs-orientation='vertical']
+  .compare-slide__label-clip {
+  inset: 0 0 calc(50% + var(--cs-gap) / 2);
+}
+
+.compare-slide[data-cs-mode='side-by-side'][data-cs-orientation='vertical']:not([data-cs-reverse])
+  .compare-slide__label-clip--after,
+.compare-slide[data-cs-mode='side-by-side'][data-cs-orientation='vertical'][data-cs-reverse]
+  .compare-slide__label-clip--before {
+  inset: calc(50% + var(--cs-gap) / 2) 0 0;
+}
+
+.compare-slide[data-cs-mode='side-by-side'][data-cs-orientation]
+  .compare-slide__label-clip
+  > .compare-slide__label {
+  inset: 12px auto auto 12px;
+  max-width: calc(100% - 24px);
+}
+
+@media (forced-colors: active) {
+  .compare-slide[data-cs-mode='circle'] .compare-slide__divider {
+    border-color: CanvasText;
+  }
+
+  .compare-slide__toggle {
+    border: 1px solid CanvasText;
+  }
+
+  .compare-slide__toggle > button[aria-pressed='true'] {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

@@ -30,7 +30,7 @@
   ],
   "sideEffects": [
     "**/*.css",
-    "./dist/*.global.js"
+    "./dist/**/*.global.js"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -53,6 +53,22 @@
     "./vue": {
       "types": "./dist/vue/index.d.ts",
       "default": "./dist/vue/index.js"
+    },
+    "./plugins/modes": {
+      "types": "./dist/plugins/modes/index.d.ts",
+      "default": "./dist/plugins/modes/index.js"
+    },
+    "./plugins/modes/style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/plugins/modes/style.css"
+    },
+    "./plugins/multi-image": {
+      "types": "./dist/plugins/multi-image/index.d.ts",
+      "default": "./dist/plugins/multi-image/index.js"
+    },
+    "./plugins/multi-image/style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/plugins/multi-image/style.css"
     },
     "./style.css": {
       "types": "./dist/style.css.d.ts",
