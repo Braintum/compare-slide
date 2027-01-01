@@ -1,9 +1,11 @@
 import CompareSlide, { type ComparePlugin, type CompareSlideOptions } from 'compare-slide';
 import * as modes from 'compare-slide/plugins/modes';
 import 'compare-slide/plugins/modes/style.css';
+import { fullscreen } from 'compare-slide/plugins/fullscreen';
+import 'compare-slide/plugins/fullscreen/style.css';
 import { $, $$, choices, slider } from './common';
 import { tokens, type Lang } from './highlight';
-import { snippet, type Format, type Mode } from './snippets';
+import { snippet, type Extra, type Format, type Mode } from './snippets';
 
 /* Hero. The headline moves into the slider, so it changes color exactly at the divider. */
 const headline: ComparePlugin = {
@@ -44,20 +46,20 @@ choices($('#directions'), (button) =>
   slider('#direction-demo').update(JSON.parse(button.dataset.set!) as CompareSlideOptions),
 );
 
-/** A mode cannot change later, so this starts the slider again and keeps its position. */
-function start(element: HTMLElement, mode: Mode | '', options: CompareSlideOptions = {}) {
+/** Plugins cannot change later, so this starts the slider again and keeps its position. */
+function start(element: HTMLElement, extras: Extra[], options: CompareSlideOptions = {}) {
   const old = CompareSlide.get(element);
   const position = old?.getPosition() ?? 50;
   old?.destroy();
   return new CompareSlide(element, {
     position,
     ...options,
-    plugins: mode ? [modes[mode]()] : [],
+    plugins: extras.map((name) => (name === 'fullscreen' ? fullscreen() : modes[name]())),
   });
 }
 const modeDemo = $<HTMLElement>('#mode-demo');
-choices($('#modes'), (button) => start(modeDemo, button.dataset.mode as Mode));
-start(modeDemo, 'circle');
+choices($('#modes'), (button) => start(modeDemo, [button.dataset.mode as Mode, 'fullscreen']));
+start(modeDemo, ['circle', 'fullscreen']);
 
 const keyboard = slider('#keyboard-demo');
 const range = $<HTMLInputElement>('.compare-slide__range', keyboard.element);
@@ -123,7 +125,7 @@ setLook('');
 
 /* Playground */
 let demo = slider('#demo');
-let mode: Mode | '' = '';
+let extras: Extra[] = [];
 const form = $<HTMLFormElement>('#controls');
 const format = $<HTMLSelectElement>('#format');
 const styles = $$<HTMLInputElement>('[type="range"], [type="color"]', form);
@@ -146,13 +148,13 @@ function readForm(): CompareSlideOptions {
 
 const showCode = () => {
   const position = Math.round(demo.getPosition());
-  const code = snippet(format.value as Format, { ...readForm(), position }, mode);
+  const code = snippet(format.value as Format, { ...readForm(), position }, extras);
   const changed = styles.filter((input) => input.value !== input.defaultValue);
   const css = Object.fromEntries(
     changed.map((input) => [input.name, input.value + (input.dataset.unit ?? '')]),
   );
   const target = {
-    html: mode ? '#comparison' : '[data-compare-slide]',
+    html: extras.length ? '#comparison' : '[data-compare-slide]',
     npm: '#comparison',
     element: 'compare-slide',
   };
@@ -165,10 +167,13 @@ const showCode = () => {
   );
 };
 const apply = () => {
-  const chosen = String(new FormData(form).get('mode')) as Mode | '';
-  if (chosen !== mode) {
-    mode = chosen;
-    demo = start(demo.element, mode, readForm());
+  const data = new FormData(form);
+  const chosen = [data.get('mode'), data.has('fullscreen') && 'fullscreen'].filter(
+    Boolean,
+  ) as Extra[];
+  if (chosen.join() !== extras.join()) {
+    extras = chosen;
+    demo = start(demo.element, extras, readForm());
     demo.on('change', showCode);
   }
   demo.update(readForm());

@@ -1,4 +1,4 @@
-import { clamp, dragPosition, keyPosition, toPercent } from '../../core/geometry';
+import { clamp, dragPosition, keyPosition, spread, toPercent } from '../../core/geometry';
 import type { ComparePlugin, PluginContext } from '../../core/types';
 
 export interface MultiImageChange {
@@ -32,15 +32,6 @@ export interface MultiImagePlugin extends ComparePlugin {
 const fail = (message: string): never => {
   throw new TypeError(`[compare-slide] ${message}`);
 };
-
-/** Keeps every divider `gap` away from the last one and leaves room for those that follow. */
-export function spread(positions: readonly number[], gap: number): number[] {
-  let last = 0;
-  return positions.map((position, i) => {
-    last = clamp(position, last + gap, 100 - (positions.length - i) * gap);
-    return last;
-  });
-}
 
 interface Drag {
   id: number;

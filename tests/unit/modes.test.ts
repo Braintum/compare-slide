@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CompareSlide, { type ComparePlugin, type CompareSlideOptions } from '../../src/index';
 import { blend, circle, diagonal, sideBySide, toggle } from '../../src/plugins/modes';
-import { multiImage, spread } from '../../src/plugins/multi-image';
+import { spread } from '../../src/core/geometry';
+import { multiImage } from '../../src/plugins/multi-image';
 
 const two =
   '<div id="a" style="color: red;"><img src="a.png" alt="A"><img src="b.png" alt="B"></div>';

@@ -1,0 +1,110 @@
+.compare-slide__fullscreen {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  color: var(--compare-label-color, #fff);
+  pointer-events: auto;
+  cursor: pointer;
+  background: var(--compare-label-background, rgb(17 24 39 / 78%));
+  border: 0;
+  border-radius: 10px;
+}
+
+.compare-slide__fullscreen--top-left {
+  top: 12px;
+  left: 12px;
+}
+
+.compare-slide__fullscreen--top-right {
+  top: 12px;
+  right: 12px;
+}
+
+.compare-slide__fullscreen--bottom-left {
+  bottom: 12px;
+  left: 12px;
+}
+
+.compare-slide__fullscreen--bottom-right {
+  right: 12px;
+  bottom: 12px;
+}
+
+/* Blend has its track along the bottom, or along the right side when vertical. */
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='horizontal']
+  .compare-slide__fullscreen[class*='--bottom'] {
+  bottom: calc(var(--compare-handle-size, 44px) + 24px);
+}
+
+.compare-slide[data-cs-mode='blend'][data-cs-orientation='vertical']
+  .compare-slide__fullscreen[class*='right'] {
+  right: calc(var(--compare-handle-size, 44px) + 24px);
+}
+
+.compare-slide__fullscreen > svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.compare-slide__fullscreen:focus-visible {
+  outline: 3px solid var(--compare-focus-color, #1d4ed8);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* Full screen. The container fills the screen, and its padding centers a frame of the old shape. */
+.compare-slide[data-cs-fullscreen] {
+  --cs-full: 100vh;
+  --cs-wide: min(100vw, var(--cs-full) * var(--cs-ratio, 1.5));
+  --cs-pad-x: calc((100vw - var(--cs-wide)) / 2);
+  --cs-pad-y: calc((var(--cs-full) - var(--cs-wide) / var(--cs-ratio, 1.5)) / 2);
+  box-sizing: border-box;
+  padding: var(--cs-pad-y) var(--cs-pad-x);
+  background-color: var(--compare-fullscreen-background, #000);
+  border: 0;
+  border-radius: 0;
+}
+
+/* Important, because nothing that places the slider in the page applies here. */
+.compare-slide[data-cs-fullscreen='window'] {
+  --cs-full: 100dvh;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  touch-action: pinch-zoom;
+}
+
+.compare-slide[data-cs-fullscreen] > .compare-slide__ui,
+.compare-slide[data-cs-fullscreen]:not([data-cs-mode='side-by-side']) > .compare-slide__after,
+.compare-slide[data-cs-fullscreen][data-cs-ratio]:not([data-cs-mode='side-by-side'])
+  > .compare-slide__before {
+  inset: var(--cs-pad-y) var(--cs-pad-x);
+  width: calc(100% - 2 * var(--cs-pad-x));
+  height: calc(100% - 2 * var(--cs-pad-y));
+}
+
+/* Slanted lines and circles end at the frame. */
+.compare-slide[data-cs-fullscreen] > .compare-slide__ui {
+  overflow: hidden;
+}
+
+@media (forced-colors: active) {
+  .compare-slide__fullscreen {
+    border: 2px solid ButtonText;
+  }
+}

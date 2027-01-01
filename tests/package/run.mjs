@@ -60,6 +60,7 @@ import { CompareSlide as ReactSlide } from 'compare-slide/react';
 import { CompareSlide as VueSlide } from 'compare-slide/vue';
 import * as modes from 'compare-slide/plugins/modes';
 import { multiImage } from 'compare-slide/plugins/multi-image';
+import { fullscreen } from 'compare-slide/plugins/fullscreen';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createSSRApp, h } from 'vue';
@@ -67,7 +68,7 @@ import { renderToString as renderVue } from 'vue/server-renderer';
 assert.equal(typeof window, 'undefined');
 assert.equal(CompareSlide, Named);
 assert.equal(defaults.position, 50);
-for (const plugin of [...Object.values(modes), multiImage]) assert(plugin().id);
+for (const plugin of [...Object.values(modes), multiImage, fullscreen]) assert(plugin().id);
 defineCompareSlideElement();
 const props = { before: { src: 'a.jpg', alt: 'A' }, after: { src: 'b.jpg', alt: 'B' }, position: 30, reverse: true };
 for (const html of [
@@ -90,6 +91,10 @@ import { multiImage, type MultiImageChange } from 'compare-slide/plugins/multi-i
 import 'compare-slide/style.css';
 import 'compare-slide/plugins/modes/style.css';
 import 'compare-slide/plugins/multi-image/style.css';
+import { fullscreen, type FullscreenOptions } from 'compare-slide/plugins/fullscreen';
+import 'compare-slide/plugins/fullscreen/style.css';
+const full: FullscreenOptions = { corner: 'top-left' };
+export const screen = fullscreen(full);
 const lean: DiagonalOptions = { angle: 10 };
 export const more = [diagonal(lean), multiImage({ onChange: (d: MultiImageChange) => d.positions })];
 const plugin: ComparePlugin = { id: 'x', install: ({ onRender }) => onRender((s) => s.position.toFixed()) };
@@ -134,9 +139,9 @@ export const vue = VueSlide;
     `<!doctype html><link rel="stylesheet" href="cdn/style.css">
 <div data-compare-slide data-position="20">${images}</div><compare-slide position="40">${images}</compare-slide><div id="circle">${images}</div>
 <script src="cdn/compare-slide.global.js"></script><script src="cdn/compare-slide-element.global.js"></script>
-<script src="cdn/plugins/modes/modes.global.js"></script><script src="cdn/plugins/multi-image/multi-image.global.js"></script>
+<script src="cdn/plugins/modes/modes.global.js"></script><script src="cdn/plugins/multi-image/multi-image.global.js"></script><script src="cdn/plugins/fullscreen/fullscreen.global.js"></script>
 <script>CompareSlide.initAll();
-new CompareSlide('#circle', { position: 60, plugins: [CompareSlideModes.circle()] });
+new CompareSlide('#circle', { position: 60, plugins: [CompareSlideModes.circle(), CompareSlideFullscreen.fullscreen()] });
 CompareSlideMultiImage.multiImage();</script>`,
   );
 
@@ -170,7 +175,7 @@ CompareSlideMultiImage.multiImage();</script>`,
         },
       });
       assert(
-        !/customElements|useState|defineComponent|multi-image|side-by-side/.test(
+        !/customElements|useState|defineComponent|multi-image|side-by-side|requestFullscreen/.test(
           result.output[0].code,
         ),
         'Not tree-shaken',

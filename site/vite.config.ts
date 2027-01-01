@@ -19,6 +19,14 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: 'compare-slide/plugins/fullscreen/style.css',
+        replacement: path('../src/plugins/fullscreen/style.css'),
+      },
+      {
+        find: 'compare-slide/plugins/fullscreen',
+        replacement: path('../src/plugins/fullscreen/index.ts'),
+      },
+      {
         find: 'compare-slide/plugins/modes/style.css',
         replacement: path('../src/plugins/modes/style.css'),
       },

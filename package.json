@@ -70,6 +70,14 @@
       "types": "./dist/style.css.d.ts",
       "default": "./dist/plugins/multi-image/style.css"
     },
+    "./plugins/fullscreen": {
+      "types": "./dist/plugins/fullscreen/index.d.ts",
+      "default": "./dist/plugins/fullscreen/index.js"
+    },
+    "./plugins/fullscreen/style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/plugins/fullscreen/style.css"
+    },
     "./style.css": {
       "types": "./dist/style.css.d.ts",
       "default": "./dist/style.css"

@@ -13,7 +13,7 @@ export interface Example {
 
 export const categories: Record<Category, { title: string; text: string }> = {
   uses: { title: 'Real uses', text: 'What people compare, with the settings that suit each case.' },
-  basics: { title: 'Basics', text: 'One attribute each. No JavaScript to write.' },
+  basics: { title: 'Basics', text: 'One attribute each, and a button for full screen.' },
   modes: {
     title: 'Other modes',
     text: 'More ways to compare, from optional modules that you load only when you use them.',
@@ -295,6 +295,25 @@ new CompareSlide('#multi-image', {
   plugins: [multiImage({ names: ['Day', 'Black and white', 'Night'] })],
   labels: { enabled: true },
   sliderLabel: 'Valley',
+});`,
+  },
+  {
+    id: 'fullscreen',
+    category: 'basics',
+    title: 'Full screen',
+    text: 'A button to see every detail. It is an optional module and works with every mode.',
+    html: `
+<div id="fullscreen">
+{{valley}}
+</div>`,
+    js: `
+import CompareSlide from 'compare-slide';
+import { fullscreen } from 'compare-slide/plugins/fullscreen';
+import 'compare-slide/plugins/fullscreen/style.css';
+
+new CompareSlide('#fullscreen', {
+  plugins: [fullscreen()],
+  sliderLabel: 'Valley, with full screen',
 });`,
   },
   {

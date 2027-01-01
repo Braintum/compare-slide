@@ -4,6 +4,8 @@ import type * as modes from 'compare-slide/plugins/modes';
 export type Format = 'html' | 'npm' | 'react' | 'vue' | 'element';
 /** Function names in `compare-slide/plugins/modes`. */
 export type Mode = keyof typeof modes;
+/** Function names of plugins that the playground can add. */
+export type Extra = Mode | 'fullscreen';
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -55,30 +57,36 @@ const images = `  <img src="before.jpg" alt="Describe the first image" width="12
 export function snippet(
   format: Format,
   options: CompareSlideOptions,
-  mode: Mode | '' = '',
+  extras: Extra[] = [],
 ): string {
   const set = changed(options);
   const lines = (indent: string, render: (key: string, value: unknown) => string) =>
     set.map(([key, value]) => `\n${indent}${render(key, value)}`).join('');
 
-  const imports = mode && `\nimport { ${mode} } from 'compare-slide/plugins/modes';`;
-  const css = mode && `\nimport 'compare-slide/plugins/modes/style.css';`;
-  const plugins = mode && `const plugins = [${mode}()];\n`;
+  /** The module each plugin comes from. */
+  const modules = extras.map((name) => (name === 'fullscreen' ? name : 'modes'));
+  const some = extras.length > 0;
+  const list = `[${extras.map((name) => `${name}()`).join(', ')}]`;
+  const imports = extras
+    .map((name, i) => `\nimport { ${name} } from 'compare-slide/plugins/${modules[i]}';`)
+    .join('');
+  const css = modules.map((name) => `\nimport 'compare-slide/plugins/${name}/style.css';`).join('');
+  const plugins = some ? `const plugins = ${list};\n` : '';
 
   switch (format) {
     case 'html':
-      if (mode) {
-        return `<link rel="stylesheet" href="compare-slide/style.css">
-<link rel="stylesheet" href="compare-slide/plugins/modes/style.css">
+      if (some) {
+        return `<link rel="stylesheet" href="compare-slide/style.css">${modules.map((name) => `\n<link rel="stylesheet" href="compare-slide/plugins/${name}/style.css">`).join('')}
 
 <div id="comparison"${htmlAttributes(set, 'data-')}>
 ${images}
 </div>
 
-<script src="compare-slide/compare-slide.global.js"></script>
-<script src="compare-slide/plugins/modes/modes.global.js"></script>
+<script src="compare-slide/compare-slide.global.js"></script>${modules.map((name) => `\n<script src="compare-slide/plugins/${name}/${name}.global.js"></script>`).join('')}
 <script>
-  new CompareSlide('#comparison', { plugins: [CompareSlideModes.${mode}()] });
+  new CompareSlide('#comparison', {
+    plugins: [${extras.map((name) => `CompareSlide${name === 'fullscreen' ? 'Fullscreen' : 'Modes'}.${name}()`).join(', ')}],
+  });
 </script>`;
       }
       return `<link rel="stylesheet" href="compare-slide/style.css">
@@ -94,7 +102,7 @@ ${images}
 import CompareSlide from 'compare-slide';${imports}
 import 'compare-slide/style.css';${css}
 
-new CompareSlide('#comparison'${set.length || mode ? `, {${lines('  ', (key, value) => `${key}: ${js(value)},`)}${mode && `\n  plugins: [${mode}()],`}\n}` : ''});`;
+new CompareSlide('#comparison'${set.length || some ? `, {${lines('  ', (key, value) => `${key}: ${js(value)},`)}${some ? `\n  plugins: ${list},` : ''}\n}` : ''});`;
     case 'react':
       return `import { CompareSlide } from 'compare-slide/react';${imports}
 import 'compare-slide/style.css';${css}
@@ -103,7 +111,7 @@ ${plugins && `${plugins}\n`}export function Comparison() {
   return (
     <CompareSlide
       before={{ src: 'before.jpg', alt: 'Describe the first image', width: 1200, height: 800 }}
-      after={{ src: 'after.jpg', alt: 'Describe the second image', width: 1200, height: 800 }}${lines('      ', (key, value) => `${key}={${js(value)}}`)}${mode && '\n      plugins={plugins}'}
+      after={{ src: 'after.jpg', alt: 'Describe the second image', width: 1200, height: 800 }}${lines('      ', (key, value) => `${key}={${js(value)}}`)}${some ? '\n      plugins={plugins}' : ''}
     />
   );
 }`;
@@ -116,7 +124,7 @@ ${plugins && `\n${plugins}`}</script>
 <template>
   <CompareSlide
     :before="{ src: 'before.jpg', alt: 'Describe the first image', width: 1200, height: 800 }"
-    :after="{ src: 'after.jpg', alt: 'Describe the second image', width: 1200, height: 800 }"${lines('    ', (key, value) => `:${kebab(key)}="${escape(js(value))}"`)}${mode && '\n    :plugins="plugins"'}
+    :after="{ src: 'after.jpg', alt: 'Describe the second image', width: 1200, height: 800 }"${lines('    ', (key, value) => `:${kebab(key)}="${escape(js(value))}"`)}${some ? '\n    :plugins="plugins"' : ''}
   />
 </template>`;
     case 'element':
@@ -124,7 +132,7 @@ ${plugins && `\n${plugins}`}</script>
 import { defineCompareSlideElement } from 'compare-slide/element';${imports}
 import 'compare-slide/style.css';${css}
 defineCompareSlideElement();
-${mode && `document.querySelector('compare-slide').options = { plugins: [${mode}()] };\n`}-->
+${some ? `document.querySelector('compare-slide').options = { plugins: ${list} };\n` : ''}-->
 <compare-slide${htmlAttributes(set, '')}>
 ${images}
 </compare-slide>`;

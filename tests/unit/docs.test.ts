@@ -120,3 +120,16 @@ it('documents every mode with its options, methods and CSS variables', () => {
   }
   expect(read('docs/styling.md')).toContain('--compare-gap');
 });
+
+it('documents the full screen module', () => {
+  const source = read('src/plugins/fullscreen/index.ts');
+  const members = [
+    ...source.matchAll(/export interface Fullscreen(?:Options|Plugin)[^{]*\{([\s\S]*?)\n\}/g),
+  ].flatMap((m) => [...m[1]!.matchAll(/^ {2}(\w+)\??[(:]/gm)].map((n) => n[1]!));
+  expect(members).toHaveLength(6);
+  const names = [...members, '--compare-fullscreen-background'];
+  for (const page of ['docs/fullscreen.md', 'site/docs/index.html']) {
+    expect(missing(names, read(page)), page).toEqual([]);
+  }
+  expect(read('docs/styling.md')).toContain('--compare-fullscreen-background');
+});

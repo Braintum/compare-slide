@@ -31,7 +31,7 @@ First time: `npm install && npx playwright install chromium firefox webkit`.
 | `src/core/input.ts`        | Pointer and keyboard                                   |
 | `src/core/plugins.ts`      | Plugin runtime                                         |
 | `src/core/wrapper.ts`      | Shared by the React and Vue wrappers                   |
-| `src/plugins/<name>/`      | Optional modules: `modes`, `multi-image`               |
+| `src/plugins/<name>/`      | Optional modules: `modes`, `multi-image`, `fullscreen` |
 | `src/styles/core.css`      | Layout, clipping and theme                             |
 | `src/{react,vue,element}/` | Wrappers                                               |
 | `tests/unit`, `tests/e2e`  | jsdom tests; real browser tests using `tests/fixtures` |

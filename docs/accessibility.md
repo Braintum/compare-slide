@@ -22,6 +22,8 @@ Keys follow what is on screen. This differs from a plain range input in two ways
 | Side by side            | None. Both images are read by their alt text                                                                 |
 | Multi-image             | One slider per divider, named after its neighbors. Home and End go as far as the neighbors allow             |
 
+The [full screen](fullscreen.md) button is a normal button that says what it will do. Escape closes full screen, and focus is never trapped.
+
 ## What you should do
 
 - Write useful `alt` text for both images.

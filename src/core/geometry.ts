@@ -40,3 +40,12 @@ export function keyPosition(
         : 0;
   return delta ? clamp(position + delta * (shift ? 10 : 1)) : null;
 }
+
+/** Keeps every divider `gap` away from the last one and leaves room for those that follow. */
+export function spread(positions: readonly number[], gap: number): number[] {
+  let last = 0;
+  return positions.map((position, i) => {
+    last = clamp(position, last + gap, 100 - (positions.length - i) * gap);
+    return last;
+  });
+}

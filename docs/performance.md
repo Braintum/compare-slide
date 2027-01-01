@@ -1,6 +1,6 @@
 # Size and performance
 
-Measured on 1 January 2027 with version 1.1.0. Repeat with `npm run build`, then `npm run size` and `npm run bench`.
+Measured on 1 January 2027. Repeat with `npm run build`, then `npm run size` and `npm run bench`.
 
 ## Size
 
@@ -15,8 +15,10 @@ Each entry bundled and minified on its own, in bytes. React and Vue themselves a
 | `style.css`                                   | 1,558 | 1,347  | 2,048         |
 | `compare-slide/plugins/modes`                 | 1,772 | 1,576  | 2,560         |
 | `compare-slide/plugins/modes/style.css`       | 1,782 | 1,581  | 2,048         |
-| `compare-slide/plugins/multi-image`           | 2,597 | 2,311  | 3,072         |
-| `compare-slide/plugins/multi-image/style.css` | 483   | 412    | 1,024         |
+| `compare-slide/plugins/multi-image`           | 2,585 | 2,304  | 3,072         |
+| `compare-slide/plugins/multi-image/style.css` | 500   | 423    | 1,024         |
+| `compare-slide/plugins/fullscreen`            | 1,215 | 1,022  | 1,536         |
+| `compare-slide/plugins/fullscreen/style.css`  | 799   | 642    | 1,024         |
 
 The plugin rows come on top of the core, and only if you import them. The modes row holds all five; a bundler keeps only the ones you use.
 

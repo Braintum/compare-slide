@@ -133,3 +133,33 @@ test('modes are shown on the home page, in the playground, examples and docs', a
     );
   }
 });
+
+test('full screen is shown in the playground, examples and docs', async ({ page }) => {
+  // The replacement behaves the same in every browser.
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = () => Promise.reject(new Error('no'));
+  });
+  await page.goto('/');
+  const code = page.locator('#snippet');
+  await page.getByLabel('Full screen button').check();
+  await expect(code).toContainText('CompareSlideFullscreen.fullscreen()');
+  await page.locator('#controls [name="mode"]').selectOption('blend');
+  await page.getByLabel('Code for').selectOption('npm');
+  await expect(code).toContainText('plugins: [blend(), fullscreen()],');
+  const demo = page.locator('#demo');
+  await demo.getByRole('button', { name: 'Enter full screen' }).click();
+  await expect(demo).toHaveAttribute('data-cs-fullscreen', 'window');
+  await page.keyboard.press('Escape');
+  await expect(demo).not.toHaveAttribute('data-cs-fullscreen');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(code).not.toContainText('fullscreen');
+
+  for (const path of ['/examples/', '/docs/']) {
+    await page.goto(path);
+    const example = page.locator('#fullscreen');
+    await example.getByRole('button', { name: 'Enter full screen' }).click();
+    await expect(example).toHaveAttribute('data-cs-fullscreen', 'window');
+    await example.getByRole('button', { name: 'Exit full screen' }).click();
+    await expect(example).not.toHaveAttribute('data-cs-fullscreen');
+  }
+});

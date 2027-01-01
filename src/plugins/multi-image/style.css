@@ -26,7 +26,11 @@
 }
 
 /* The core's own controls and labels are for two images. */
-.compare-slide[data-cs-mode='multi-image'] > .compare-slide__ui > :not(.compare-slide__multi) {
+.compare-slide[data-cs-mode='multi-image']
+  > .compare-slide__ui
+  > :is(.compare-slide__label-clip, .compare-slide__divider, .compare-slide__handle):not(
+    .compare-slide__multi
+  ) {
   display: none;
 }
 

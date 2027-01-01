@@ -33,3 +33,5 @@ Why things are the way they are. Add a new entry when you change one; do not rew
 15. **A mode may translate pointer positions.** `claimMode` takes an optional `locate` function, so slanted and round dividers reuse the core's dragging, touch and keyboard code. It is told whether a drag is running, because a click should land exactly under the pointer while a drag must reach both ends without leaving the frame.
 
 16. **Multi-image keeps its own positions.** Mapping several dividers to the single `position` would make `change` events and `v-model` mean something different in one mode. The plugin has its own methods and callback instead.
+
+17. **Full screen falls back to filling the window.** Hiding the button where the browser cannot do it would take it away from many phones, where it helps most. The fallback uses `popover`, because a fixed position alone breaks inside transformed or clipped containers. It does not trap focus; leaving it with Tab closes it.

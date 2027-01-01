@@ -19,6 +19,7 @@
           <a href="#frameworks">Frameworks</a>
           <a href="#options">Options</a>
           <a href="#modes">Modes</a>
+          <a href="#full-screen">Full screen</a>
           <a href="#styling">Styling</a>
           <a href="#methods">Methods</a>
           <a href="#events">Events</a>
@@ -312,6 +313,36 @@ add_action( 'wp_enqueue_scripts', function () {
             <a href="https://github.com/Braintum/compare-slide/blob/main/docs/modes.md"
               >Which options work in which mode</a
             >
+          </p>
+        </section>
+
+        <section id="full-screen">
+          <h2>Full screen</h2>
+          <p>
+            <code>fullscreen(options)</code> adds a button that shows the slider on the whole
+            screen. It is an optional module and works with every mode.
+          </p>
+          <div class="examples single"><!-- @example fullscreen --></div>
+          <dl class="reference">
+            <dt><code>corner</code></dt>
+            <dd>
+              <code>'top-left'</code>, <code>'top-right'</code>, <code>'bottom-left'</code> or
+              <code>'bottom-right'</code>, which is the default.
+            </dd>
+            <dt><code>enterLabel</code>, <code>exitLabel</code></dt>
+            <dd>Names of the button, as a tooltip and for screen readers.</dd>
+            <dt><code>onChange</code></dt>
+            <dd>Called with <code>true</code> or <code>false</code> after every change.</dd>
+          </dl>
+          <p>
+            The object that <code>fullscreen()</code> returns has the methods
+            <code>enter()</code> and <code>exit()</code> for your own buttons. Create one for each
+            slider. <code>--compare-fullscreen-background</code> sets the color around the image.
+          </p>
+          <p>
+            Where the browser does not support full screen or does not allow it, the slider fills
+            the browser window instead. Escape or the button closes both. In an
+            <code>iframe</code>, add <code>allow="fullscreen"</code>.
           </p>
         </section>
 

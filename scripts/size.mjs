@@ -11,9 +11,11 @@ const budgets = {
   'dist/vue/index.js': 6144,
   'dist/plugins/modes/index.js': 2560,
   'dist/plugins/multi-image/index.js': 3072,
+  'dist/plugins/fullscreen/index.js': 1536,
   'dist/style.css': 2048,
   'dist/plugins/modes/style.css': 2048,
   'dist/plugins/multi-image/style.css': 1024,
+  'dist/plugins/fullscreen/style.css': 1024,
 };
 
 const measure = async (file) => {

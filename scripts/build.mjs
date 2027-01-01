@@ -24,6 +24,7 @@ const modules = build({
         'vue/index': 'src/vue/index.ts',
         'plugins/modes/index': 'src/plugins/modes/index.ts',
         'plugins/multi-image/index': 'src/plugins/multi-image/index.ts',
+        'plugins/fullscreen/index': 'src/plugins/fullscreen/index.ts',
       },
       formats: ['es'],
     },
@@ -71,6 +72,7 @@ await Promise.all([
   css('src/styles/core.css', 'style.css'),
   ...plugin('modes', 'CompareSlideModes'),
   ...plugin('multi-image', 'CompareSlideMultiImage'),
+  ...plugin('fullscreen', 'CompareSlideFullscreen'),
   run('npx', ['tsc', '-p', 'tsconfig.build.json']),
   cp('LICENSE', 'dist/LICENSE'),
 ]);
