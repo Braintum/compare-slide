@@ -142,8 +142,8 @@ There is no WordPress plugin. Copy the two files from `dist` into your theme and
 ```php
 add_action( 'wp_enqueue_scripts', function () {
 	$base = get_theme_file_uri( 'compare-slide' );
-	wp_enqueue_style( 'compare-slide', "$base/style.css", array(), '1.3.0' );
-	wp_enqueue_script( 'compare-slide', "$base/compare-slide.global.js", array(), '1.3.0', true );
+	wp_enqueue_style( 'compare-slide', "$base/style.css", array(), '1.4.0' );
+	wp_enqueue_script( 'compare-slide', "$base/compare-slide.global.js", array(), '1.4.0', true );
 	wp_add_inline_script( 'compare-slide', 'CompareSlide.initAll();' );
 } );
 ```
